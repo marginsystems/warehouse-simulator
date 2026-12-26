@@ -1,0 +1,64 @@
+Material 0 'Paint_1002'
+  OK baseColor 1024x1024
+  OK normal 1024x1024
+  OK roughness (G) 1024x1024
+Material 1 'Paint_1004'
+  OK baseColor 1024x1024
+  OK normal 1024x1024
+  OK roughness (G) 1024x1024
+Material 2 'Paint_1005'
+  OK baseColor 1024x1024
+  OK normal 1024x1024
+  OK roughness (G) 1024x1024
+Material 3 'Paint_1006'
+  OK baseColor 1024x1024
+  OK normal 1024x1024
+  OK roughness (G) 1024x1024
+Material 4 'Paint_1007'
+  OK baseColor 1024x1024
+  OK normal 1024x1024
+  OK roughness (G) 1024x1024
+Material 5 'Paint_1008'
+  OK baseColor 1024x1024
+  OK normal 1024x1024
+  OK roughness (G) 1024x1024
+Material 6 'Base_1001'
+  OK baseColor 1024x1024
+  OK normal 1024x1024
+  OK roughness (G) 1024x1024
+Material 7 'Base_1002'
+  OK baseColor 1024x1024
+  OK normal 1024x1024
+  OK roughness (G) 1024x1024
+Material 8 'Base_1003'
+  OK baseColor 1024x1024
+  OK normal 1024x1024
+  OK roughness (G) 1024x1024
+Material 9 'Base_1004'
+  OK baseColor 1024x1024
+  OK normal 1024x1024
+  OK roughness (G) 1024x1024
+Material 10 'Base_1005'
+  OK baseColor 1024x1024
+  OK normal 1024x1024
+  OK roughness (G) 1024x1024
+Material 11 'Base_1006'
+  OK baseColor 1024x1024
+  OK normal 1024x1024
+  OK roughness (G) 1024x1024
+Material 12 'Base_1007'
+  OK baseColor 1024x1024
+  OK normal 1024x1024
+  OK roughness (G) 1024x1024
+Material 13 'Base_1008'
+  OK baseColor 1024x1024
+  OK normal 1024x1024
+  OK roughness (G) 1024x1024
+Material 14 'Labels_1001'
+  OK baseColor 1024x1024
+  OK normal 1024x1024
+  OK roughness (G) 1024x1024
+Material 15 'Lenses_1008'
+  OK baseColor 1024x1024
+  OK normal 1024x1024
+  OK roughness (G) 1024x1024

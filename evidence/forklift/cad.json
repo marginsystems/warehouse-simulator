@@ -1,0 +1,13 @@
+{
+  "poses": 68,
+  "gaps_mm": {
+    "tine_to_outer_spacer": 28.0,
+    "tine_to_centre_spacer": 25.0,
+    "tine_to_runner": 19.466,
+    "initial_tine_to_deck": 11.987799999999993,
+    "front_tire_to_fork": 251.9145357686096,
+    "front_to_rear_tire": 883.6963217372341,
+    "rear_tire_to_fork": 1663.46806590113,
+    "mast_stroke_reserve": 347.9489
+  }
+}

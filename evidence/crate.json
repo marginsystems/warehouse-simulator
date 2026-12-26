@@ -1,0 +1,86 @@
+{
+  "asset": "storage_crate_plasticBlack_a01",
+  "source": "https://huggingface.co/datasets/nvidia/simready-assets/tree/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/storage_crate_plasticBlack_a01",
+  "revision": "c87614185fef57102b9c9dc1d44b5fa7a2a5d844",
+  "license": "CC-BY-4.0",
+  "creator": "NVIDIA",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "package_id": "simready.hf.nvidia.simready-assets.storage_crate_plasticBlack_a01.2026.12.10_233142204575",
+  "changes": "Converted from USD to glTF, triangulated, centered at floor, Y-up, PBR textures encoded losslessly as WebP. Inverted normal green channel for glTF.",
+  "dimensions_metres": [
+    0.6014500856399536,
+    0.22689691372215748,
+    0.4017561376094818
+  ],
+  "triangles": 43934,
+  "textures": {
+    "alb": {
+      "source": "t_storage_crate_plastic_black_a01_alb.png",
+      "size": [
+        4096,
+        4096
+      ],
+      "bytes": 9162568,
+      "extrema": [
+        [
+          45,
+          184
+        ],
+        [
+          47,
+          184
+        ],
+        [
+          47,
+          186
+        ]
+      ]
+    },
+    "nor": {
+      "source": "t_storage_crate_plastic_black_a01_nor.png",
+      "size": [
+        4096,
+        4096
+      ],
+      "bytes": 8297814,
+      "extrema": [
+        [
+          0,
+          254
+        ],
+        [
+          0,
+          255
+        ],
+        [
+          97,
+          255
+        ]
+      ]
+    },
+    "orm": {
+      "source": "t_storage_crate_plastic_black_a01_orm.png",
+      "size": [
+        4096,
+        4096
+      ],
+      "bytes": 8939566,
+      "extrema": [
+        [
+          0,
+          255
+        ],
+        [
+          35,
+          193
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    }
+  },
+  "bytes": 28098160,
+  "sha256": "183cf86707ee78d67c5cfe94ad4f00cf4782fc9efd57f2f57c054a3edd04ee25"
+}

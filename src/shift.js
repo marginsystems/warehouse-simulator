@@ -8,13 +8,13 @@ export const top=1.07,height=.226897;
 export const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 export const turn=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 const ease=v=>{v=clamp(v,0,1);return v*v*(3-2*v)};
-export function start(random=Math.random){
+export function start(random=Math.random,nav=null){
   const order=[1,2,3,1,2,3];
   for(let i=5;i>0;i--){
     const j=Math.floor(random()*(i+1));
     [order[i],order[j]]=[order[j],order[i]];
   }
-  return {x:0,z:2.07,yaw:0,vx:0,vz:0,order,count:[0,0,0,0],done:0,clock:0,errors:0,started:false,finished:false,
+  return {nav,path:[],boarding:false,notice:'',noticeTime:0,x:0,z:2.07,yaw:0,vx:0,vz:0,order,count:[0,0,0,0],done:0,clock:0,errors:0,started:false,finished:false,
     anim:null,route:null,carrying:false,grip:0,lift:0,warn:0,flash:0,speed:0};
 }
 export const target=s=>s.carrying?s.order[s.done]:0;
@@ -26,16 +26,34 @@ export function nearby(s){
 export function request(s,i=nearby(s)){
   if(s.finished||s.anim)return;
   if(i===-1&&!s.carrying)i=0;
-  if(!docks[i]||s.carrying!==(i!==0))return;
-  s.started=true;s.warn=0;s.route=i;
+  if(i===4){
+    if(!s.nav||s.carrying)return;
+    if(s.nav.atCab(s)){s.boarding=true;return}
+  }else if(!docks[i]||s.carrying!==(i!==0))return;
+  if(s.nav){
+    const path=s.nav.route(s,i);
+    if(!path){
+      s.notice='Path blocked · Move the forklift or pallet';s.noticeTime=2.5;
+      return;
+    }
+    s.path=path;
+  }
+  if(i!==4)s.started=true;
+  s.warn=s.noticeTime=0;s.route=i;
 }
 function move(s,x,z,dt){
   const m=Math.min(1,dt*14);
   s.vx+=(x-s.vx)*m;s.vz+=(z-s.vz)*m;
   const oldX=s.x,oldZ=s.z;
-  // Bollards and the two marked stop lines reserve a load's turning radius.
-  s.x=clamp(s.x+dt*s.vx,-5.65,5.65);
-  s.z=clamp(s.z+dt*s.vz,-4.06,2.1);
+  if(s.nav){
+    const x=s.x+dt*s.vx,z=s.z+dt*s.vz;
+    if(s.nav.clear(s,x,z)){s.x=x;s.z=z}
+    else if(s.nav.clear(s,x,s.z))s.x=x;
+    else if(s.nav.clear(s,s.x,z))s.z=z;
+  }else{
+    s.x=clamp(s.x+dt*s.vx,-5.65,5.65);
+    s.z=clamp(s.z+dt*s.vz,-4.06,2.1);
+  }
   s.speed=Math.hypot(s.x-oldX,s.z-oldZ)/dt;
   if(s.speed>.035)s.yaw+=turn(s.yaw,Math.atan2(s.vx,s.vz))*Math.min(1,dt*16);
 }
@@ -62,19 +80,27 @@ function handle(s,dt){
 export function tick(s,dt,x=0,z=0){
   if(s.finished)return;
   if(s.started)s.clock+=dt;
+  s.noticeTime=Math.max(0,s.noticeTime-dt);
   s.warn=Math.max(0,s.warn-dt);s.flash=Math.max(0,s.flash-dt);
   if(s.anim)return handle(s,dt);
   const power=Math.hypot(x,z);
   if(power>.08){s.route=null;s.started=true}
   let speed=s.carrying?1.55:3.7;
   if(s.route!==null){
-    const i=s.route,d=docks[i],dz=d.z+(i?.56:-.56)-s.z,dx=d.x-s.x,r=Math.hypot(dx,dz);
-    if(r<.09){
+    const i=s.route,d=s.nav?s.path[0]:docks[i];
+    const dz=d.z+(s.nav?0:i?.56:-.56)-s.z,dx=d.x-s.x,r=Math.hypot(dx,dz);
+    if(r<(s.nav ? .018 : .09)){
+      if(s.nav){
+        s.x=d.x;s.z=d.z;
+        if(s.path.length>1){s.path.shift();return}
+      }
       s.route=null;s.vx=s.vz=s.speed=0;
+      if(i===4){s.boarding=true;return}
       if(i!==target(s)){s.warn=2.2;s.errors++;return}
       s.anim={i,x:s.x,z:s.z,yaw:s.yaw,t:0};return;
     }
-    speed=Math.min(speed,r*6);x=dx/r;z=dz/r;
+    speed=Math.min(speed,r*(s.nav?18:6));x=dx/r;z=dz/r;
+    if(s.nav){s.vx=speed*x;s.vz=speed*z}
   }else if(power>1){x/=power;z/=power}
   move(s,x*speed,z*speed,dt);
 }

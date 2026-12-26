@@ -37,7 +37,7 @@ x, z, width, depth = grid["atlas"]
 assert (x, z) == (0, 0)
 xs = (np.arange(atlas.width) + .5) / atlas.width - .5
 zs = (np.arange(atlas.height) + .5) / atlas.height - .5
-region = (abs(zs[:, None] * depth) <= 6.5) & (abs(xs * width) <= 6.6)
+region = ((zs[:, None] * depth >= -7.3) & (zs[:, None] * depth <= 8.3)) & (abs(xs * width) <= 6.6)
 playable = pixels[region]
 summary("Playable floor", playable)
 assert playable.min() > .001
@@ -65,7 +65,7 @@ report = {
         "height": atlas.height,
         "samplesPerPass": grid["samples"],
         "range": grid["range"],
-        "playableHalfExtentXZ": [6.6, 6.5],
+        "playableBoundsXZ": [[-6.6, 6.6], [-7.3, 8.3]],
         "playableMeanLinearRGB": playable.mean(axis=0).round(4).tolist(),
     },
     "probes": {

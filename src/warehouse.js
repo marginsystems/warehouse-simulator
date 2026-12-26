@@ -1,6 +1,9 @@
 import * as T from 'three';
 import {docks,top,height,loadPose,target} from './shift.js';
 import {lightActors} from './probes.js';
+import {fleet} from './fleet.js';
+import {createDriver} from './seat.js';
+import {task,loads} from './freight.js';
 import {finish} from './finish.js';
 const V=T.Vector3;
 function canvas(w,h,paint){
@@ -204,7 +207,7 @@ export function buildWarehouse(scene,a,worker){
     for(let i=-5;i<=5;i++)stripe(x+i*.14,z-dir*1.66,.059,.245,col,.55);
   }
   for(const x of [-2,2])for(let i=-4;i<4;i++)stripe(x,i*.76,.05,.37,0xfff3ce);
-  for(const x of [-4,4])stock(x,0,5.98,0,3);
+  // Floor freight uses live meshes and contact shadows in fleet.js.
   for(const [name,poses] of Object.entries(placements)){
     const g=a[name].scene;g.updateMatrixWorld(true);
     g.traverse(m=>{
@@ -226,9 +229,12 @@ export function buildWarehouse(scene,a,worker){
     for(const t of [-1,1])decals.push(plate(g,labels[1],0,.118,t*.202,.217,.081,t===1?0:Math.PI));
     cargo.add(g);return {g,decals,shadow:shade(hall,0,top,0,1.06,.66,.88)};
   });
+  const driver=createDriver(worker);
+  let wasDriving=false;
   cargo.add(worker.root);
   const foot=shade(hall,0,0,0,1.25,.8,.75);
   cargo.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});
+  const updateFleet=fleet(scene,cargo,a,{shade,plate,canvas,sign});
   lightActors(cargo,a.field);
   finish(scene,steel,paint,a.diffuse);
   const key=new T.DirectionalLight(new T.Color(...a.grid.sun.color),a.grid.sun.energy);
@@ -242,13 +248,17 @@ export function buildWarehouse(scene,a,worker){
   beacon.shadow.bias=-.001;beacon.shadow.normalBias=.009;
   const bounce=new T.PointLight(0xffd86a,.45,2.1);
   scene.add(beacon,beacon.target,bounce);
-  return (s,time,dt)=>{
-    const next=docks[target(s)??0];
-    beacon.position.set(next.x-1,2.48,next.z+(next.code==='IN'?1.35:-1.35));
-    beacon.target.position.set(next.x,1.05,next.z);
+  return (s,time,dt,f,truck)=>{
+    updateFleet(f,truck,time);
+    const active=task(f);
+    const next=f.active&&active>=0
+      ? {...loads[active],...(f.truck.loaded<0?truck.pallets[active]:{})}
+      : docks[target(s)??0];
+    beacon.position.set(next.x-1,f.active?3.1:2.48,next.z+(next.code==='IN'?1.35:-1.35));
+    beacon.target.position.set(next.x,f.active?.32:1.05,next.z);
     bounce.position.set(next.x,.22,next.z);
     beacon.color.set(0xffefd9).lerp(new T.Color(next.color),.19);bounce.color.set(next.color);
-    beacon.intensity=s.finished?0:9.2+.45*Math.sin(time*3);
+    beacon.intensity=(s.finished||f.active&&active<0)?0:9.2+.45*Math.sin(time*3);
     bounce.intensity=beacon.intensity*.11;
     const levels=[0,0,0,0];
     for(const [k,{g,decals,shadow}] of crates.entries()){
@@ -261,6 +271,9 @@ export function buildWarehouse(scene,a,worker){
       shadow.position.copy(g.position);shadow.position.y+=.003;
       shadow.visible=k<s.done||!s.lift;
     }
+    foot.visible=!f.active;
+    if(f.active){driver.update(truck,dt);wasDriving=true;return}
+    if(wasDriving){driver.release();worker.reset();wasDriving=false}
     worker.root.position.set(s.x,0,s.z);worker.root.rotation.y=s.yaw;
     foot.position.set(s.x,.005,s.z);foot.rotation.z=s.yaw;
     worker.update({dt,time,speed:s.speed,grip:s.grip,crate:crates[s.done]?.g});

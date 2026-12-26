@@ -7,7 +7,7 @@
       "DIFFUSE, INDIRECT, sun enabled"
     ],
     "maxBounces": 4,
-    "liveSunOnly": true
+    "liveDirectSunOnly": true
   },
   "atlas": {
     "path": "light.png",
@@ -15,38 +15,44 @@
     "height": 2048,
     "samplesPerPass": 48,
     "range": 0.8328872919082642,
-    "playableHalfExtentXZ": [
-      6.6,
-      6.5
+    "playableBoundsXZ": [
+      [
+        -6.6,
+        6.6
+      ],
+      [
+        -7.3,
+        8.3
+      ]
     ],
     "playableMeanLinearRGB": [
-      0.2966,
-      0.345,
-      0.4124
+      0.2912,
+      0.3379,
+      0.4028
     ]
   },
   "probes": {
     "path": "probes.bin",
-    "format": "RGBA8 × 2",
-    "count": 10360,
-    "hemispheres": 62160,
+    "format": "RGBA8 \u00d7 2",
+    "count": 17220,
+    "hemispheres": 103320,
     "texelsPerHemisphere": 4,
     "samplesPerTexelPerPass": 96,
     "clippedColorChannels": 0,
     "directionYMinMedianMax": [
-      0.6235,
-      0.9451,
-      1
+      0.5765,
+      0.9373,
+      1.0
     ],
     "strengthMinMedianMax": [
-      0.1882,
-      0.3216,
-      0.4314
+      0.1961,
+      0.3373,
+      0.5412
     ],
     "ambientMinMedianMax": [
-      0.0314,
-      0.0941,
-      0.1608
+      0.0275,
+      0.102,
+      0.1765
     ]
   }
 }

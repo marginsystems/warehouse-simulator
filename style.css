@@ -71,3 +71,65 @@ small{font-size:9px}
 #pad{width:80px;height:80px;left:10px;bottom:12px}
 }
 @media(max-width:550px){#cam{bottom:94px}#pad{bottom:94px}#ticket{max-width:98vw}#action kbd{display:none}#callout{bottom:192px}}
+#mount{position:absolute;left:var(--gap);top:calc(var(--gap) + 80px);padding:10px 14px;color:var(--y);font-weight:700;border-color:#ffcf4080}
+#mount kbd,#hydraulics kbd{color:#fff;border-color:#fff6}
+#mount:disabled{opacity:.55}
+#mount:hover{background:#202c33}
+#mount:focus-visible,button:focus-visible{outline:3px solid white}
+#map,#gauges,#hydraulics{position:absolute}
+#map{width:152px;left:var(--gap);top:calc(var(--gap) + 80px)}
+#gauges{display:flex;gap:15px;right:var(--gap);top:calc(var(--gap) + 87px);padding:12px 16px;font-variant-numeric:tabular-nums}
+#gauges b{color:var(--y);margin-top:3px}
+#gauges div{min-width:49px}
+#gauges div+div{border-left:1px solid #fff3;padding-left:15px;min-width:85px}
+#hydraulics{display:flex;gap:6px;right:calc(var(--gap) + 64px);bottom:var(--gap)}
+#hydraulics button{height:52px;gap:7px;padding:10px 15px}
+#hydraulics span{font:900 21px Arial}
+#hydraulics button:last-child{color:white;background:#202e38;border:1px solid #b5cbd580}
+#hydraulics .pressed{filter:brightness(1.35);transform:translateY(2px)}
+.driving #mount{top:calc(var(--gap) + 160px);right:var(--gap);left:auto;color:#fff;border-color:#fff4}
+.driving #ticket{min-width:270px}
+.driving #stamp{font-size:26px}
+#resetTruck{background:#35434a;color:white}
+#dialog section{overflow:auto;overscroll-behavior:contain}
+#dialog h1{font-size:32px}
+@media(pointer:coarse){#mount kbd,#hydraulics kbd{display:none}}
+@media(max-width:930px),(max-height:550px){
+ #mount,#map{top:calc(var(--gap) + 78px)}
+ #map{width:104px}
+ #mount{padding:7px 10px;gap:5px;font-size:13px}
+ #mount svg{width:24px}
+ #hydraulics{bottom:calc(var(--gap) + 60px);right:var(--gap);flex-direction:column}
+ #hydraulics button{height:43px;font-size:14px}
+ #gauges{top:calc(var(--gap) + 82px);gap:8px;padding:7px 10px}
+ #gauges b{font-size:15px}
+ #gauges div{min-width:35px}#gauges div+div{padding-left:8px;min-width:62px}
+ .driving #mount{top:calc(var(--gap) + 140px)}
+ .driving #ticket{min-width:210px}
+}
+@media(max-width:740px),(max-height:500px){
+ #mount,#map{top:calc(var(--gap) + 57px)}
+ #map{width:89px}
+ #gauges{top:calc(var(--gap) + 63px)}
+ .driving #mount{top:calc(var(--gap) + 116px)}
+}
+@media(max-width:550px),(max-height:500px){
+ #hydraulics{bottom:87px}
+ #hydraulics button{padding:7px 10px}
+ .driving #cam{bottom:17px}
+ .driving footer{left:var(--gap);transform:none}
+ .driving #ticket{max-width:calc(100vw - 75px)}
+ .driving #task{font-size:15px}
+ .driving #callout{bottom:200px}
+}
+@media(max-height:500px) and (min-width:551px){
+ .driving #map{top:var(--gap);width:98px}
+ .driving header{display:none}
+ .driving #gauges{right:calc(var(--gap) + 52px)}
+ .driving #mount{top:calc(var(--gap) + 61px);padding:9px}
+ .driving #mount span,.driving #mount kbd{display:none}
+ .driving #hydraulics{bottom:var(--gap);right:calc(var(--gap) + 52px)}
+ .driving #cam{bottom:var(--gap)}
+ .driving footer{left:50%;transform:translateX(-50%)}
+ .driving #callout{bottom:74px}
+}

@@ -14,10 +14,24 @@
     <svg viewBox="0 0 42 42" fill="none" stroke="#ffcf40" stroke-width="3" stroke-linejoin="round"><path d="m3 11 18-9 18 9v20l-18 9L3 31Zm0 0 18 9 18-9M21 20v20M12 6l18 9v9"/></svg>
     <div><strong>WAREHOUSE</strong><small>SIMULATOR</small></div>
   </header>
-  <aside class="plate"><div><small>SHIPMENTS</small><b id="score">0 / 6</b><div id="bars"></div></div><div><small>SHIFT TIME</small><b id="timer">00:00</b></div></aside>
+  <aside class="plate"><div><small id="units">SHIPMENTS</small><b id="score">0 / 6</b><div id="bars"></div></div><div><small>SHIFT TIME</small><b id="timer">00:00</b></div></aside>
   <button class="plate" id="pause" aria-label="Pause shift"><svg width="16" height="18" viewBox="0 0 16 18" stroke="white" stroke-width="5"><path d="M4 0v18M12 0v18"/></svg></button>
+  <button id="mount" class="plate" aria-label="Enter forklift">
+    <svg viewBox="0 0 32 24" width="30" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" aria-hidden="true"><path d="M3 17v-7h4V3h8l4 9v5H3zm5-7h10M22 2v18h9"/><circle cx="6" cy="19" r="3" fill="#121c22"/><circle cx="17" cy="19" r="3" fill="#121c22"/></svg>
+    <span>Forklift</span><kbd>F</kbd>
+  </button>
+  <div id="instruments" hidden>
+    <canvas id="map" width="352" height="396" class="plate" aria-label="Warehouse map with truck, loads and drop pads"></canvas>
+    <div id="gauges" class="plate">
+      <div><small>KM/H</small><b id="speed">0</b></div><div><small>FORKS</small><b id="liftHeight">0 cm</b></div>
+    </div>
+    <div id="hydraulics">
+      <button id="raise" aria-label="Raise forks"><kbd>E</kbd>Raise <span>↑</span></button>
+      <button id="lower" aria-label="Lower forks"><kbd>Q</kbd>Lower <span>↓</span></button>
+    </div>
+  </div>
   <div id="tags"></div>
-  <div id="callout" role="status"></div>
+  <div id="callout" role="status" aria-label="Shift updates"></div>
   <footer><div id="ticket" class="plate">
      <div id="stamp">A</div><div><small id="detail">NEXT SHIPMENT</small><strong id="task"></strong></div>
      <button id="action"></button>
@@ -31,7 +45,8 @@
   <section class="plate"><small id="eyebrow">WAREHOUSE SIMULATOR</small>
   <h1 id="heading">Shift paused</h1><p id="stats"></p>
   <p id="help">Read each crate’s label and stack two at each dock. Move with WASD, arrows or the thumb stick. Press E near a station to lift or stack. You can also select a dock by clicking its sign or pressing 1, 2 or 3. Press E to return for the next crate.<br><br>Drag to look around. Scroll to zoom. C changes the camera. Esc pauses. Each wrong dock adds 5 seconds.</p>
-  <button id="resume">Resume shift</button><button id="restart">Restart</button></section>
+  <p id="truckHelp">Press F or tap Forklift with empty hands to get in. Use W and S to drive and A and D to steer. Hold Space to brake. On a phone use the stick and release it to slow down.<br><br>Drive straight into a pallet with the forks low. Hold E to raise. Carry the pallet to its lettered pad, hold Q to lower and reverse until the forks clear. C changes the camera. Stop, lower the forks and press F to get out.</p>
+  <button id="resume">Resume shift</button><button id="restart">Restart</button><button id="resetTruck">Reset forklift</button></section>
 </div>
 <div id="boot">
   <section><small>FREIGHT OPERATIONS &nbsp; / &nbsp; 01</small><h1>Warehouse Simulator</h1><div id="rail"><i></i></div><p id="progress">Opening the warehouse…</p></section>
