@@ -1,0 +1,46 @@
+{
+  "origin": [
+    -6.8,
+    0.025,
+    -7.2
+  ],
+  "counts": [
+    35,
+    8,
+    37
+  ],
+  "spacing": [
+    0.4,
+    0.35,
+    0.4
+  ],
+  "atlas": [
+    0,
+    0,
+    24,
+    32
+  ],
+  "albedo": [
+    0.102,
+    0.09,
+    0.079
+  ],
+  "probeSamples": 96,
+  "sun": {
+    "direction": [
+      -0.5,
+      1,
+      -0.32
+    ],
+    "energy": 3.5,
+    "color": [
+      1,
+      0.8,
+      0.58
+    ]
+  },
+  "range": 0.8328872919082642,
+  "samples": 48,
+  "resolution": 2048,
+  "clippedColorChannels": 0
+}

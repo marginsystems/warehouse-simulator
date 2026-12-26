@@ -1,0 +1,171 @@
+{
+  "asset": "storage_crate_plasticBlack_a01",
+  "package_id": "simready.hf.nvidia.simready-assets.storage_crate_plasticBlack_a01.2026.12.10_233142204575",
+  "revision": "c87614185fef57102b9c9dc1d44b5fa7a2a5d844",
+  "source": "https://huggingface.co/datasets/nvidia/simready-assets/tree/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/storage_crate_plasticBlack_a01",
+  "root_usds": [
+    "simready_usd/sm_storage_crate_plasticBlack_a01_01.usda"
+  ],
+  "creator": "NVIDIA",
+  "license": "CC-BY-4.0",
+  "license_file": ".metadata/LICENSE.txt",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "changes": "Original package subset. Excluded source_assets. Record subsequent edits.",
+  "files": {
+    ".metadata/LICENSE.txt": {
+      "size": 18657,
+      "git_blob_sha1": "da6ab6cc8f333d7e89a99812866df8f24374d47c"
+    },
+    ".metadata/com.nvidia.simready.batch_screen.json": {
+      "size": 573,
+      "git_blob_sha1": "53ea848941946dc00536f61eb77a8f293bdae22a"
+    },
+    ".metadata/com.nvidia.simready.conformance.Package-Candidate@1.3.0.json": {
+      "size": 747,
+      "git_blob_sha1": "6d9eee9616cbccbff4c84c0aaf30c8d13fc633e8"
+    },
+    ".metadata/com.nvidia.simready.conformance.Package@1.0.0.json": {
+      "size": 710,
+      "git_blob_sha1": "eac0c3bdd0392b16e4ced071a983d838f3a1f1e3"
+    },
+    ".metadata/com.nvidia.simready.packaging.bom.json": {
+      "size": 7244,
+      "git_blob_sha1": "ee2228fcdba5b65152b5cd8c9dd6e12797aae6e0"
+    },
+    ".metadata/com.nvidia.simready.root_usds.json": {
+      "size": 111,
+      "git_blob_sha1": "595cc61b0ff29d5a1ddc98a33a49bd3d8b20df5a"
+    },
+    ".metadata/com.nvidia.simready.security_scan.json": {
+      "size": 1521,
+      "git_blob_sha1": "49ffcf00f61c860c9a2675b629418d59d7e2dc31"
+    },
+    ".metadata/storage_crate_plasticBlack_a01_benchmark.json": {
+      "size": 109272,
+      "git_blob_sha1": "1217813078249969ea0efb79e3b7cfe2157ec04e"
+    },
+    ".metadata/storage_crate_plasticBlack_a01_evaluation.json": {
+      "size": 109272,
+      "git_blob_sha1": "1217813078249969ea0efb79e3b7cfe2157ec04e"
+    },
+    ".metadata/storage_crate_plasticBlack_a01_validation.json": {
+      "size": 7822,
+      "git_blob_sha1": "a349aae0f65f368f4badfb6171d12c2b74c3bdbe"
+    },
+    "com.nvidia.simready.packaging.json": {
+      "size": 948,
+      "git_blob_sha1": "fdd347e34ba812c001d1c6a9e25bff49d6e98c1c"
+    },
+    "simready_usd/.simready/validation.json": {
+      "size": 4490,
+      "git_blob_sha1": "5ec99da520bd26a63b38de20bdbbb7dd8174a1b1",
+      "sha256": "944b887992fead3f34966010c62ec9769323c9c7d21b7574dff1e1e28599e5d7"
+    },
+    "simready_usd/.thumbs/256x256/sm_storage_crate_plasticBlack_a01_01.usda.png": {
+      "size": 968892,
+      "sha256": "80af770f707e57ee86090007a58c28e70d0becf3189c628614e8ef0d54d73c7f"
+    },
+    "simready_usd/Textures/t_storage_crate_plastic_black_a01_alb.png": {
+      "size": 13144387,
+      "sha256": "5f6e62b529b9a0d181c656c6bf128a20cb99c87f218cddf5703bb2e3561ee625"
+    },
+    "simready_usd/Textures/t_storage_crate_plastic_black_a01_nor.png": {
+      "size": 10558669,
+      "sha256": "cd11ae9af947970e27ba7572189ecdd82ec87ee32ca989ca2add3369719f900a"
+    },
+    "simready_usd/Textures/t_storage_crate_plastic_black_a01_orm.png": {
+      "size": 12025820,
+      "sha256": "b1cc7b2c6ffc1961c6450a082cdd1bf63c93bc5307d71cc2cda7187d0ec8cf6f"
+    },
+    "simready_usd/materials/OmniPBR/OmniPBR.mdl": {
+      "size": 16010,
+      "git_blob_sha1": "7509579a8fd4ec7d069e6d242b37dad39290ec55",
+      "sha256": "6e6b3acbccd236e21a6c29964a431d2a53e77251cc6b8b1bc975eb1c62da1781"
+    },
+    "simready_usd/materials/OmniPBR/OmniPBRBase.mdl": {
+      "size": 19369,
+      "git_blob_sha1": "ea5272914d203f50e4f33c5d420d2b94daddbc0f",
+      "sha256": "a8fd9fe174e91892e94d06da90ba453a124024c2ce2c033be9d82c9e2f76a3b7"
+    },
+    "simready_usd/materials/OmniPBR/OmniPBR_ClearCoat.mdl": {
+      "size": 29789,
+      "git_blob_sha1": "b83431718cbb6ab7c57d8da75468698bab757644",
+      "sha256": "d84c5ba482561c0eaea2e0c5b607358af549e36cd921773462f92dbc4f32cbc3"
+    },
+    "simready_usd/payloads/Physics/physics.usda": {
+      "size": 1833,
+      "sha256": "5c94c23898cb4cb885b47289829dce45e15184bd6d3a4cdc320e591f2ababffc"
+    },
+    "simready_usd/payloads/base.usda": {
+      "size": 4711,
+      "sha256": "568b78a6c473624e4c08d1444741d54f9ddc4c520b79d392198effbf32ed3739"
+    },
+    "simready_usd/payloads/geometries.usd": {
+      "size": 2047610,
+      "sha256": "48065cf3b766944777942c3cad8e1f0807c7917ccabaf2022a93e512c4fb4ebe"
+    },
+    "simready_usd/payloads/instances.usda": {
+      "size": 2476,
+      "sha256": "9defd936f3daaaa8818199e7bd2c23ea706e9b2c8bc668122fd36a01e3475e46"
+    },
+    "simready_usd/payloads/instances_mujoco.usda": {
+      "size": 2645,
+      "sha256": "cc16d8d21eff42bf75966439e1f9f29f73d5dcacd3140285ee30b9f56a0d2a2e"
+    },
+    "simready_usd/payloads/instances_newton.usda": {
+      "size": 2549,
+      "sha256": "45d5ce6d47ef4ae40fcfaeb040ab061efa4a402ed4e71f5437c668f31462ae62"
+    },
+    "simready_usd/payloads/instances_physx.usda": {
+      "size": 2537,
+      "sha256": "da77587803ce4e0d032c28cb0c1d2485874451b931e295c5b00d5802d86b5ba1"
+    },
+    "simready_usd/payloads/materials.usda": {
+      "size": 7560,
+      "sha256": "028a4ed49bb9c3fb7a70c977e884cdf19f88e6a9e544a556e161793d3eab5b21"
+    },
+    "simready_usd/payloads/materials/OmniPBR.mdl": {
+      "size": 16010,
+      "git_blob_sha1": "7509579a8fd4ec7d069e6d242b37dad39290ec55",
+      "sha256": "6e6b3acbccd236e21a6c29964a431d2a53e77251cc6b8b1bc975eb1c62da1781"
+    },
+    "simready_usd/payloads/materials/OmniPBRBase.mdl": {
+      "size": 19369,
+      "git_blob_sha1": "ea5272914d203f50e4f33c5d420d2b94daddbc0f",
+      "sha256": "a8fd9fe174e91892e94d06da90ba453a124024c2ce2c033be9d82c9e2f76a3b7"
+    },
+    "simready_usd/payloads/materials/OmniPBR_ClearCoat.mdl": {
+      "size": 29789,
+      "git_blob_sha1": "b83431718cbb6ab7c57d8da75468698bab757644",
+      "sha256": "d84c5ba482561c0eaea2e0c5b607358af549e36cd921773462f92dbc4f32cbc3"
+    },
+    "simready_usd/runnables/physics/mujoco.usd": {
+      "size": 1957,
+      "sha256": "39a21d4ab7c613f9cb4dfd776eea092072ed1ce893e70b1de0385f7a4403a2bd"
+    },
+    "simready_usd/runnables/physics/mujoco.usda": {
+      "size": 549,
+      "sha256": "e7611ee5b55890f988b99446c15262adddf7aaeae75c97102de67efe19e8a684"
+    },
+    "simready_usd/runnables/physics/newton.usd": {
+      "size": 1961,
+      "sha256": "3f3962db589a54c6ec31c5bb67c2e5a3e896e8ed9a0f4e2f5c4a445eb533fa65"
+    },
+    "simready_usd/runnables/physics/newton.usda": {
+      "size": 677,
+      "sha256": "fa69b8a4ac8aa970a97a6b98bbd2e4c96804d4f537bc768ea2840aaa2371d3bb"
+    },
+    "simready_usd/runnables/physics/physx.usd": {
+      "size": 1682,
+      "sha256": "e7cc4551bceadfa7b411cc688cbd4d128a61f151e64dfbc65d079d1258b5e4a7"
+    },
+    "simready_usd/runnables/physics/physx.usda": {
+      "size": 428,
+      "sha256": "02c0176eb0c15d03f967517cb34636404cabd9e0b49aae6cc840ef13a9bfb910"
+    },
+    "simready_usd/sm_storage_crate_plasticBlack_a01_01.usda": {
+      "size": 10404,
+      "sha256": "c0e3e6129d08a9dd0033fc3c91d408e90f0db8250f9bf1a5e4bccec51a0cd58c"
+    }
+  }
+}

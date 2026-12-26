@@ -1,0 +1,86 @@
+{
+  "asset": "warehouse_pallet_a01",
+  "source": "https://huggingface.co/datasets/nvidia/simready-assets/tree/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/warehouse_pallet_a01",
+  "revision": "c87614185fef57102b9c9dc1d44b5fa7a2a5d844",
+  "license": "CC-BY-4.0",
+  "creator": "NVIDIA",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "package_id": "simready.hf.nvidia.simready-assets.warehouse_pallet_a01.2026.10.28_150949199401",
+  "changes": "Converted from USD to glTF, triangulated, centered at floor, Y-up, PBR textures encoded losslessly as WebP. Inverted normal green channel for glTF.",
+  "dimensions_metres": [
+    1.2132349610328674,
+    0.14250572992357036,
+    0.80229851603508
+  ],
+  "triangles": 304,
+  "textures": {
+    "alb": {
+      "source": "t_palletwooden_a01_alb.png",
+      "size": [
+        4096,
+        4096
+      ],
+      "bytes": 19454028,
+      "extrema": [
+        [
+          19,
+          246
+        ],
+        [
+          16,
+          241
+        ],
+        [
+          10,
+          235
+        ]
+      ]
+    },
+    "nor": {
+      "source": "t_palletwooden_a01_nor.png",
+      "size": [
+        4096,
+        4096
+      ],
+      "bytes": 14684588,
+      "extrema": [
+        [
+          4,
+          252
+        ],
+        [
+          4,
+          252
+        ],
+        [
+          149,
+          255
+        ]
+      ]
+    },
+    "orm": {
+      "source": "t_palletwooden_a01_orm.png",
+      "size": [
+        4096,
+        4096
+      ],
+      "bytes": 4478504,
+      "extrema": [
+        [
+          255,
+          255
+        ],
+        [
+          49,
+          255
+        ],
+        [
+          0,
+          255
+        ]
+      ]
+    }
+  },
+  "bytes": 38646028,
+  "sha256": "54b957a530d1f9f89daf862407cbb03bdbe1e139a7b8f04fafb7d12930eb2116"
+}

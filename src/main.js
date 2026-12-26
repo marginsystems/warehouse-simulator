@@ -1,0 +1,205 @@
+import * as T from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {HDRLoader} from 'three/addons/loaders/HDRLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+import {makeWorker} from './worker.js';
+import {loadProbes} from './probes.js';
+import {buildWarehouse} from './warehouse.js';
+import {start,tick,docks,request,nearby,clamp} from './shift.js';
+const $=s=>document.querySelector(s),on=(e,k,f)=>e.addEventListener(k,f);
+async function assets(){
+  const dir='./assets/',loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  const textures=new T.TextureLoader();
+  const a={},grid=a.grid=await fetch(dir+'grid.json').then(r=>r.json());
+  let count=0;
+  const list={idle:'Idle_Loop',walk:'Walk_Loop',jog:'Jog_Fwd_Loop',ranger:'ranger',man:'man',pallet:'pallet',carton:'carton',cone:'cone',crate:'crate'};
+  const jobs=Object.entries(list).map(([k,n])=>[k,loader.loadAsync(dir+n+'.glb')]);
+  for(const [k,n] of Object.entries({diffuse:'Diffuse',normal:'nor_gl',arm:'arm',light:'light'}))
+    jobs.push([k,textures.loadAsync(dir+n+(['normal','arm'].includes(k)?'.jpg':'.webp'))]);
+  jobs.push(['field',loadProbes(dir+'probes.bin',grid)],['room',new HDRLoader().loadAsync(dir+'room.hdr')]);
+  await Promise.all(jobs.map(async([key,job])=>{
+    a[key]=await job;count++;
+    $('#rail i').style.width=95*count/jobs.length+'%';
+    $('#progress').textContent=count===jobs.length?'Lighting the floor…':'Loading cargo and materials   '+count+' / '+jobs.length;
+  }));
+  return a;
+}
+async function boot(){
+  const canvas=$('#viewport'),renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+  const gl=renderer.getContext(),samples=gl.getParameter(gl.SAMPLES);
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
+  const scene=new T.Scene(),camera=new T.PerspectiveCamera(46,1,.035,64);
+  scene.background=new T.Color(0x83949f);scene.fog=new T.FogExp2(0x93a7b4,.027);
+  function resize(){
+    camera.aspect=innerWidth/Math.max(1,innerHeight);
+    camera.fov=camera.aspect<.8?62:51;
+    camera.updateProjectionMatrix();
+    renderer.setPixelRatio(devicePixelRatio*(samples<4?2:1));
+    renderer.setSize(innerWidth,innerHeight,false);
+  }
+  resize();on(window,'resize',resize);
+  const a=await assets(),worker=makeWorker(a);
+  a.room.mapping=T.EquirectangularReflectionMapping;
+  scene.environment=a.room;scene.environmentIntensity=.38;
+  const update=buildWarehouse(scene,a,worker);
+  const aniso=Math.min(16,renderer.capabilities.getMaxAnisotropy());
+  scene.traverse(o=>{if(o.isMesh)for(const m of [].concat(o.material))
+    for(const t of Object.values(m))if(t?.isTexture&&!t.isData3DTexture)t.anisotropy=aniso});
+  let s=start(),paused=false,elapsed=0,accum=0,mode=0,yaw=.22,pitch=.105,zoom=2.96;
+  let moving=null,stick=null,sx=0,sz=0;
+  const keys=new Set(),pad=$('#pad'),dialog=$('#dialog');
+  const clock=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0');
+  const score=()=>s.clock+s.errors*5;
+  let best=Infinity;
+  try{best=+localStorage.getItem('ws-best-1')||Infinity}catch{}
+  function view(i){
+    mode=i;[yaw,pitch,zoom]=[[.22,.105,2.96],[0,.51,5.4],[1.12,.085,1.87]][mode];
+  }
+  function clear(){
+    keys.clear();moving=stick=null;sx=sz=0;$('#pad i').style.transform='';
+  }
+  function pause(value){
+    clear();paused=value;dialog.hidden=!value;
+    if(!value)return;
+    if(s.finished){
+      if(score()<best){best=score();try{localStorage.setItem('ws-best-1',best)}catch{}}
+      $('#heading').textContent='Shift complete';
+      $('#stats').textContent='6 shipments   ·   '+s.errors+' misroutes   ·   '+clock(score())+' total   ·   Best '+clock(best);
+    }else{
+      $('#heading').textContent='Shift paused';
+      $('#stats').textContent=s.done+' / 6 shipped   ·   '+s.errors+' misroutes   ·   '+clock(score());
+    }
+    $('#resume').hidden=$('#help').hidden=s.finished;
+    $('#restart').textContent=s.finished?'New shift':'Restart';
+  }
+  $('#restart').onclick=()=>{s=start();view(0);pause(false);worker.reset?.()};
+  $('#pause').onclick=()=>pause(true);
+  $('#resume').onclick=()=>pause(false);
+  $('#cam').onclick=()=>view((mode+1)%3);
+  function go(i){
+    if(paused||s.anim||s.route!==null)return;
+    request(s,i);
+  }
+  $('#action').onclick=()=>go(nearby(s));
+  docks.slice(1).forEach((d,k)=>{
+    const b=document.createElement('button');
+    b.textContent=d.code;
+    b.style.background=d.color;
+    b.title='Route to '+d.title+' ('+(k+1)+')';
+    b.setAttribute('aria-label',b.title);b.onclick=()=>go(k+1);
+    $('#choices').appendChild(b);
+  });
+  on(window,'keydown',e=>{
+    const k=e.code;
+    if(!/^(Key[WASDCE]|Digit[123]|Arrow(Up|Down|Left|Right)|Escape|Space)$/.test(k))return;
+    if(k==='Space'&&paused)return;
+    e.preventDefault();
+    if(e.repeat)return;
+    if(k==='Escape'&&!s.finished){pause(!paused);return}
+    if(paused)return;
+    keys.add(k);
+    if(k==='KeyC')view((mode+1)%3);
+    if(k==='KeyE'||k==='Space'){
+      if($('#action').hidden)view(1);
+      else $('#action').click();
+    }
+    if(k.startsWith('Digit')&&s.carrying)go(+k[5]);
+  });
+  on(window,'keyup',e=>keys.delete(e.code));
+  on(window,'blur',clear);
+  on(document,'visibilitychange',()=>{if(document.hidden&&s.started&&!s.finished)pause(true)});
+  on(canvas,'pointerdown',e=>{
+    if(paused||moving)return;
+    canvas.setPointerCapture(e.pointerId);moving=e;
+  });
+  on(canvas,'pointermove',e=>{
+    if(e.pointerId!==moving?.pointerId)return;
+    yaw-=(e.clientX-moving.clientX)*.006;
+    pitch=clamp(pitch+(e.clientY-moving.clientY)*.005,-.04,1.13);
+    moving=e;
+  });
+  on(canvas,'lostpointercapture',()=>moving=null);
+  on(canvas,'wheel',e=>{zoom=clamp(zoom+e.deltaY*.004,1.32,6.6)});
+  function drag(e){
+    if(e.pointerId!==stick)return;
+    const b=pad.getBoundingClientRect(),dx=e.clientX-b.left-b.width/2,dz=e.clientY-b.top-b.height/2;
+    const m=Math.max(b.width*.32,Math.hypot(dx,dz));
+    sx=dx/m;sz=dz/m;$('#pad i').style.transform='translate('+sx*b.width*.26+'px,'+sz*b.width*.26+'px)';
+  }
+  on(pad,'pointerdown',e=>{pad.setPointerCapture(e.pointerId);stick=e.pointerId;drag(e)});
+  on(pad,'pointermove',drag);
+  on(pad,'lostpointercapture',clear);
+
+  const tags=docks.map((d,i)=>{
+    const b=document.createElement('button');b.className='tag';
+    b.style.setProperty('--t',d.color);b.textContent=d.title;
+    b.onclick=()=>go(i);$('#tags').appendChild(b);return b;
+  });
+  $('#bars').innerHTML='<i></i>'.repeat(6);
+  const point=new T.Vector3(),focus=new T.Vector3();
+  function orbit(){
+    const dx=Math.sin(yaw),dz=Math.cos(yaw);
+    const r=zoom*Math.cos(pitch);
+    // Keep the camera on the working side of walls and storage racks.
+    const length=Math.min(r,(6.73-s.x*Math.sign(dx))/Math.max(.001,Math.abs(dx)),
+      ((dz>0?8.16:7.1)-s.z*Math.sign(dz))/Math.max(.001,Math.abs(dz)));
+    focus.set(s.x,mode===2?1.32:mode===1?1.13:1.29,s.z);
+    camera.position.copy(focus).add(new T.Vector3(dx*length,Math.sin(pitch)*zoom,dz*length));
+    camera.lookAt(focus);camera.updateMatrixWorld();
+  }
+  function hud(){
+    if(s.finished)return;
+    const i=s.order[s.done],d=docks[i],station=nearby(s);
+    const action=$('#action');
+    $('#timer').textContent=clock(score());
+    $('#score').textContent=s.done+' / 6';
+    [...$('#bars').children].forEach((v,k)=>v.classList.toggle('sent',k<s.done));
+    $('#stamp').textContent=d.code;$('#stamp').style.background=d.color;
+    $('#detail').textContent='SHIPMENT 0'+(s.done+1)+'  /  06';
+    const choose=s.carrying&&station<0&&!s.anim&&s.route===null;
+    $('#choices').hidden=!choose;
+    action.hidden=choose;
+    $('#task').textContent=choose?'Select dock':s.carrying?'Deliver to '+d.code:'Pick up crate';
+    const text=s.anim?(s.carrying?'Stacking…':'Lifting…'):s.route!==null?'Walking…':
+      s.carrying?(station<0?'Go to '+d.code:'Stack'):(station===0?'Lift':'Return');
+    action.disabled=!!s.anim||s.route!==null;
+    if(action.dataset.last!==text){
+      action.innerHTML=(action.disabled?'':'<kbd>E</kbd>')+text;
+      action.dataset.last=text;
+    }
+    $('#callout').textContent=s.warn?'Wrong dock   +5 s   ·   Find '+d.title:s.flash?'Shipment accepted':'';
+    tags.forEach((b,k)=>{
+      const dest=docks[k];
+      point.set(dest.x,1.9,dest.z+(k?-.5:.5)).project(camera);
+      b.hidden=!s.carrying||k===0||s.route!==null||!!s.anim||Math.abs(point.x)>.89||Math.abs(point.y)>.73||Math.abs(point.z)>1||station===k;
+      b.style.left=(point.x+1)*50+'%';b.style.top=(1-point.y)*50+'%';
+    });
+  }
+  const pressed=(a,b)=>Number(keys.has(a)||keys.has(b));
+  let last=performance.now();
+  function frame(now){
+    const dt=clamp((now-last)/1000,0,.1);
+    last=now;
+    if(paused)return;
+    const u=pressed('KeyD','ArrowRight')-pressed('KeyA','ArrowLeft')+sx;
+    const v=pressed('KeyS','ArrowDown')-pressed('KeyW','ArrowUp')+sz;
+    const sn=Math.sin(yaw),cs=Math.cos(yaw);
+    accum+=dt;elapsed+=dt;
+    while(accum>=1/120){
+      tick(s,1/120,u*cs+v*sn,v*cs-u*sn);accum-=1/120;
+    }
+    update(s,elapsed,dt);
+    orbit();hud();renderer.render(scene,camera);
+    if(s.finished)pause(true);
+  }
+  frame(last);
+  $('#boot').hidden=true;$('#hud').hidden=false;
+  console.info('Warehouse ready',JSON.stringify({samples,aniso,shadow:keySize(),width:canvas.width,height:canvas.height,...renderer.info.render}));
+  function keySize(){return scene.children.find(t=>t.isDirectionalLight).shadow.mapSize.width}
+  renderer.setAnimationLoop(frame);
+}
+boot().catch(error=>{
+  console.error(error);
+  $('#progress').textContent='Unable to load this shift. Check your WebGL 2 support and reload.';
+});

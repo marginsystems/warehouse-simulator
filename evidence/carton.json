@@ -1,0 +1,90 @@
+{
+  "asset": "warehouse_cardboardBox_sealed_d01",
+  "source": "https://huggingface.co/datasets/nvidia/simready-assets/tree/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/warehouse_cardboardBox_sealed_d01",
+  "revision": "c87614185fef57102b9c9dc1d44b5fa7a2a5d844",
+  "license": "CC-BY-4.0",
+  "creator": "NVIDIA",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "package_id": "simready.hf.nvidia.simready-assets.warehouse_cardboardBox_sealed_d01.2026.11.27_074324241147",
+  "changes": "Converted from USD to glTF, triangulated, centered at floor, Y-up, PBR textures encoded losslessly as WebP. Merged opaque materials that share a texture atlas.",
+  "dimensions_metres": [
+    0.5860928893089294,
+    0.229670912027359,
+    0.3869668245315552
+  ],
+  "triangles": 6510,
+  "textures": {
+    "alb": {
+      "source": "t_cardboardBox_brown_d02_alb.png",
+      "size": [
+        4096,
+        4096
+      ],
+      "bytes": 12746840,
+      "extrema": [
+        [
+          0,
+          255
+        ],
+        [
+          0,
+          255
+        ],
+        [
+          0,
+          255
+        ],
+        [
+          78,
+          255
+        ]
+      ]
+    },
+    "nor": {
+      "source": "t_cardboardBox_brown_d02_nor.png",
+      "size": [
+        4096,
+        4096
+      ],
+      "bytes": 13748680,
+      "extrema": [
+        [
+          0,
+          185
+        ],
+        [
+          8,
+          255
+        ],
+        [
+          114,
+          255
+        ]
+      ]
+    },
+    "orm": {
+      "source": "t_cardboardBox_brown_d02_orm.png",
+      "size": [
+        4096,
+        4096
+      ],
+      "bytes": 429030,
+      "extrema": [
+        [
+          0,
+          255
+        ],
+        [
+          23,
+          117
+        ],
+        [
+          0,
+          224
+        ]
+      ]
+    }
+  },
+  "bytes": 27193652,
+  "sha256": "f86b2e8adfbd1b191b15370978d0aa287d239b11bb1665f45a6fe257040ffe83"
+}

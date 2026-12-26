@@ -1,0 +1,104 @@
+{
+  "sha256": "6312c8b8ca24acb3c61d147eb747a77a78e715b6c4af87439e8bcc334f1e4ce6",
+  "bytes": 37397364,
+  "meshCount": 1,
+  "primitives": 1,
+  "triangles": 43934,
+  "vertices": 29836,
+  "attrs": [
+    "POSITION",
+    "NORMAL",
+    "TEXCOORD_0",
+    "TANGENT"
+  ],
+  "bounds_m": [
+    [
+      -0.3007250428199768,
+      0.0,
+      -0.2008780688047409
+    ],
+    [
+      0.3007250428199768,
+      0.22689691185951233,
+      0.2008780688047409
+    ]
+  ],
+  "max_normal_tangent_dot": 8.940696716308594e-08,
+  "opposed_face_normals": 0,
+  "uv_bounds": [
+    [
+      0.007789891213178635,
+      0.006188869476318359
+    ],
+    [
+      0.9870538115501404,
+      0.996462881565094
+    ]
+  ],
+  "credits": "storage_crate_plasticBlack_a01 by NVIDIA, https://huggingface.co/datasets/nvidia/simready-assets/tree/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/storage_crate_plasticBlack_a01, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Converted from USD, triangulated, aligned to Y-up at floor, repacked PBR, inverted normal G.",
+  "textures": {
+    "alb": {
+      "size": [
+        4096,
+        4096
+      ],
+      "range": [
+        [
+          45,
+          184
+        ],
+        [
+          47,
+          184
+        ],
+        [
+          47,
+          186
+        ]
+      ],
+      "pixelEquality": true
+    },
+    "nor": {
+      "size": [
+        4096,
+        4096
+      ],
+      "range": [
+        [
+          0,
+          254
+        ],
+        [
+          0,
+          255
+        ],
+        [
+          97,
+          255
+        ]
+      ],
+      "pixelEquality": true
+    },
+    "orm": {
+      "size": [
+        4096,
+        4096
+      ],
+      "range": [
+        [
+          0,
+          255
+        ],
+        [
+          35,
+          193
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "pixelEquality": true
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "title": "Warehouse Simulator",
+  "developer": "Margin Systems",
+  "developer_url": "https://github.com/marginsystems",
+  "summary": "Lift, carry and stack six shipments in a sunlit warehouse. Match each crate to its dock and beat your best shift time.",
+  "description": "Take the receiving shift in a 3D freight depot. Check the label on a black tote, lift it with both hands, then carry it to one of three loading docks. Each dock takes two shipments. A wrong delivery costs five seconds, and the order changes every shift.\n\nWalk the floor yourself or choose a dock to send the worker there. Switch cameras to inspect the grip as the worker lifts a crate onto the second level. Pause at any time to review controls.\n\nMade with Three.js, NVIDIA SimReady freight, Quaternius characters and motion, and Poly Haven surfaces and lighting. The source includes asset credits and license details.",
+  "controls": "Move with WASD, arrows or the thumb stick. E or Space lifts and stacks. Click a dock or press 1, 2 or 3 to walk there. E returns to receiving. Drag to orbit, scroll to zoom, C to change camera and Esc to pause. Tap the on-screen controls on mobile.",
+  "genre": "simulation",
+  "engine": "three-js",
+  "license": "mit",
+  "source_url": "https://github.com/marginsystems/warehouse-simulator",
+  "license_url": "https://github.com/marginsystems/warehouse-simulator/blob/main/LICENSE"
+}

@@ -1,0 +1,52 @@
+{
+  "tool": "Blender Cycles 4.5.18 LTS",
+  "script": "warehouse.py",
+  "lighting": {
+    "passes": [
+      "DIFFUSE, DIRECT, sun disabled",
+      "DIFFUSE, INDIRECT, sun enabled"
+    ],
+    "maxBounces": 4,
+    "liveSunOnly": true
+  },
+  "atlas": {
+    "path": "light.png",
+    "width": 2048,
+    "height": 2048,
+    "samplesPerPass": 48,
+    "range": 0.8328872919082642,
+    "playableHalfExtentXZ": [
+      6.6,
+      6.5
+    ],
+    "playableMeanLinearRGB": [
+      0.2966,
+      0.345,
+      0.4124
+    ]
+  },
+  "probes": {
+    "path": "probes.bin",
+    "format": "RGBA8 × 2",
+    "count": 10360,
+    "hemispheres": 62160,
+    "texelsPerHemisphere": 4,
+    "samplesPerTexelPerPass": 96,
+    "clippedColorChannels": 0,
+    "directionYMinMedianMax": [
+      0.6235,
+      0.9451,
+      1
+    ],
+    "strengthMinMedianMax": [
+      0.1882,
+      0.3216,
+      0.4314
+    ],
+    "ambientMinMedianMax": [
+      0.0314,
+      0.0941,
+      0.1608
+    ]
+  }
+}

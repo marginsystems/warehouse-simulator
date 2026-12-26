@@ -1,0 +1,52 @@
+{
+  "asset": "hangar_concrete_floor",
+  "name": "Hangar Concrete Floor",
+  "source": "https://polyhaven.com/a/hangar_concrete_floor",
+  "provider": "Poly Haven",
+  "authors": {
+    "Dimitrios Savva": "All"
+  },
+  "license": "CC0",
+  "kind": "surface",
+  "variant": "4k",
+  "provider_dimensions": [
+    2000,
+    2000
+  ],
+  "files": [
+    {
+      "role": "Diffuse",
+      "path": "Diffuse.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/hangar_concrete_floor/hangar_concrete_floor_diff_4k.jpg",
+      "bytes": 9845645,
+      "sha256": "4795e896de9488d24542b2330ea5758ed6a0821ecf17ddf33d2642b09a1cbadf",
+      "pixels": [
+        4096,
+        4096
+      ]
+    },
+    {
+      "role": "nor_gl",
+      "path": "nor_gl.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/hangar_concrete_floor/hangar_concrete_floor_nor_gl_4k.jpg",
+      "bytes": 12557020,
+      "sha256": "cc9daa38acc38e9e257aaa25a04861b3d03a52b840540a179d90f156e3885a9f",
+      "pixels": [
+        4096,
+        4096
+      ]
+    },
+    {
+      "role": "arm",
+      "path": "arm.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/hangar_concrete_floor/hangar_concrete_floor_arm_4k.jpg",
+      "bytes": 12467846,
+      "sha256": "11bd0522f582c32087b69b2aca4a554ecea53502f3e465a9aae2ff6507914c5e",
+      "pixels": [
+        4096,
+        4096
+      ]
+    }
+  ],
+  "download_bytes": 34870511
+}

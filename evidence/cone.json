@@ -1,0 +1,94 @@
+{
+  "asset": "construction_trafficCone_18inch_a01",
+  "source": "https://huggingface.co/datasets/nvidia/simready-assets/tree/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/construction_trafficCone_18inch_a01",
+  "revision": "c87614185fef57102b9c9dc1d44b5fa7a2a5d844",
+  "license": "CC-BY-4.0",
+  "creator": "NVIDIA",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "package_id": "simready.hf.nvidia.simready-assets.construction_trafficCone_18inch_a01.2026.11.17_101436178932",
+  "changes": "Converted from USD to glTF, triangulated, centered at floor, Y-up, PBR textures encoded losslessly as WebP. Merged opaque materials that share a texture atlas.",
+  "dimensions_metres": [
+    0.25678983330726624,
+    0.4566980004310608,
+    0.25678983330726624
+  ],
+  "triangles": 16788,
+  "textures": {
+    "alb": {
+      "source": "t_trafficCone_18inch_orange_a01_alb.png",
+      "size": [
+        2048,
+        2048
+      ],
+      "bytes": 1067104,
+      "extrema": [
+        [
+          16,
+          254
+        ],
+        [
+          10,
+          246
+        ],
+        [
+          8,
+          251
+        ],
+        [
+          192,
+          255
+        ]
+      ]
+    },
+    "nor": {
+      "source": "t_trafficCone_18inch_orange_a01_nor.png",
+      "size": [
+        2048,
+        2048
+      ],
+      "bytes": 220,
+      "extrema": [
+        [
+          127,
+          127
+        ],
+        [
+          127,
+          127
+        ],
+        [
+          255,
+          255
+        ]
+      ]
+    },
+    "orm": {
+      "source": "t_trafficCone_18inch_orange_a01_orm.png",
+      "size": [
+        2048,
+        2048
+      ],
+      "bytes": 1028478,
+      "extrema": [
+        [
+          0,
+          255
+        ],
+        [
+          51,
+          110
+        ],
+        [
+          0,
+          56
+        ],
+        [
+          255,
+          255
+        ]
+      ]
+    }
+  },
+  "bytes": 2688344,
+  "sha256": "a4f2b02cdacab09c8b129b8c220328097611fe19dc6d50df68dddfbb2c866948"
+}

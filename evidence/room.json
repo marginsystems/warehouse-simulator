@@ -1,0 +1,15 @@
+{
+  "asset": "empty_warehouse_01",
+  "provider": "Poly Haven",
+  "license": "CC0",
+  "source": "https://polyhaven.com/a/empty_warehouse_01",
+  "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/empty_warehouse_01_4k.hdr",
+  "file": "empty_warehouse_01_4k.hdr",
+  "width": 4096,
+  "height": 2048,
+  "sha256": "8b5f158ecfde7239bec31ff3855b55e390b3fd81f9172bde8c04ba535ae31d3d",
+  "authors": {
+    "Sergej Majboroda": "All"
+  },
+  "local": "room.hdr"
+}
