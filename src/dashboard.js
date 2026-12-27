@@ -1,4 +1,6 @@
 import {loads,instruction,task,inBay} from './freight.js';
+import {phone} from './device.js';
+import {say} from './ease.js';
 
 function drawMap(c,f,d,index){
   c.save();
@@ -40,7 +42,7 @@ export function createDashboard(){
   const map=$('map').getContext('2d');
   const stamp=$('stamp'),bars=$('bars'),mount=$('mount');
   const hints=$('keys').innerHTML;
-  const name=mount.querySelector('span');
+  const name=mount.querySelector('span'),callout=$('callout');
   const marks=loads.map(dock=>{
     const b=document.createElement('div');
     b.className='tag';b.textContent=dock.title;
@@ -50,24 +52,35 @@ export function createDashboard(){
   // Keep projected load markers clear of the map, gauges and controls.
   // Only measure panel positions on layout changes, never per rendered frame.
   const panels=[...document.querySelectorAll('#hud > header, aside, #mount, #map, #gauges, #hydraulics, #pad, #ticket, #cam, #pause')];
-  let reserved=[];
+  let reserved=[],message=null;
   const layout=new ResizeObserver(()=>{
     reserved=panels.map(panel=>panel.getBoundingClientRect()).filter(box=>box.width&&box.height);
+    message=callout.getBoundingClientRect();
   });
-  for(const panel of [...panels,$('hud')])layout.observe(panel);
+  for(const panel of [...panels,callout,$('hud')])layout.observe(panel);
+  const free=(p,w=48,up=28,down=23)=>{
+    const x=(1+p.x)*innerWidth/2,y=(1-p.y)*innerHeight/2;
+    const taken=r=>x>r.left-w&&x<r.right+w&&y>r.top-up&&y<r.bottom+down;
+    return !reserved.some(taken)&&!(phone&&message&&callout.classList.contains('on')&&taken(message));
+  };
+  // The words stay while the plate fades away.
+  function call(text){
+    callout.classList.toggle('on',!!text);
+    if(text)say(callout,text);
+  }
   let showing;
   function mode(driving){
     if(showing===driving)return;
     showing=driving;
     $('hud').classList.toggle('driving',driving);
     $('instruments').hidden=!driving;
-    $('units').textContent=driving?'PALLETS':'SHIPMENTS';
-    name.textContent=driving?'Exit':'Forklift';
+    say($('units'),driving?'PALLETS':'SHIPMENTS');
+    say(name,driving?'Exit':'Forklift');
     mount.setAttribute('aria-label',driving?'Exit forklift':'Enter forklift');
     $('keys').innerHTML=driving?'<kbd>WASD</kbd> Drive &nbsp; <kbd>Space</kbd> Brake &nbsp; <kbd>C</kbd> View':hints;
     bars.innerHTML='<i></i>'.repeat(driving?3:6);
     for(const m of marks)m.hidden=true;
-    $('callout').textContent='';
+    call('');
     $('action').hidden=$('choices').hidden=driving;
   }
   function render(f,d,point,camera,time){
@@ -80,10 +93,10 @@ export function createDashboard(){
     $('score').textContent=f.done+' / 3';
     [...bars.children].forEach((b,k)=>b.classList.toggle('sent',k<f.done));
     stamp.style.background=goal?.color||'#ffcf40';
-    stamp.textContent=goal?.code||'✓';
-    $('detail').textContent=goal?(loaded?'ON FORKS':'FREIGHT')+'   /   DOCK '+goal.code:'FREIGHT COMPLETE';
-    $('task').textContent=title;
-    $('callout').textContent=f.remaining>0?f.banner:'';
+    say(stamp,goal?.code||'✓');
+    say($('detail'),goal?(loaded?'ON FORKS':'FREIGHT')+'   /   DOCK '+goal.code:'FREIGHT COMPLETE');
+    say($('task'),title);
+    call(f.remaining>0?f.banner:'');
     marks.forEach((m,k)=>{
       const p=d.pallets[k];
       m.hidden=true;
@@ -91,12 +104,11 @@ export function createDashboard(){
       const t=loaded?goal:p;
       point.set(t.x,loaded?1.4:1,t.z).project(camera);
       if(Math.abs(point.x)>.87||Math.abs(point.y)>.65||Math.abs(point.z)>1)return;
-      const x=(1+point.x)*innerWidth/2,y=(1-point.y)*innerHeight/2;
-      if(reserved.some(r=>x>r.left-48&&x<r.right+48&&y>r.top-28&&y<r.bottom+23))return;
+      if(!free(point))return;
       m.hidden=false;
       m.textContent=loaded?goal.title:'Pallet '+goal.code;
       m.style.left=(1+point.x)*50+'%';m.style.top=(1-point.y)*50+'%';
     });
   }
-  return {mode,render};
+  return {mode,render,call,free};
 }

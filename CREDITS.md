@@ -12,6 +12,8 @@ NVIDIA SimReady, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Origi
 
 Converted from USD to glTF, triangulated, aligned Y-up in metres and centered at the base. Adapted normal channels, tangents and PBR packing. Pallet, carton and cone textures encoded as WebP. Added route labels to the crate in game. The Blue C forklift uses a compact chassis, fitted cab and forks, new paint, individual wheel and mast pivots, and lossless WebP versions of the original texture tiles. Original license in LICENSE-NVIDIA.txt.
 
+The files in assets/phone are smaller versions for phones, made from the files above with tools/phone/make.mjs. The SimReady forklift, crate, pallet, carton and cone there are simplified, without tangents, and their textures are reduced and encoded as lossy WebP. The forklift textures share one sheet. They stay under CC BY 4.0 with NVIDIA as the original author. The figure and the Poly Haven surfaces there have smaller textures and stay CC0.
+
 Quaternius, CC0. Universal Base Characters and Modular Character Outfits Fantasy via The Lost Storm and Stride. Fitted rigid boot soles and added eye and brow detail, hair and workwear.
 https://quaternius.com/packs/universalbasecharacters.html
 https://quaternius.com/packs/modularcharacteroutfitsfantasy.html

@@ -5,10 +5,13 @@ import {fleet} from './fleet.js';
 import {createDriver} from './seat.js';
 import {task,loads} from './freight.js';
 import {finish} from './finish.js';
+import {phone} from './device.js';
 const V=T.Vector3;
 function canvas(w,h,paint){
-  const el=document.createElement('canvas');el.width=w;el.height=h;
-  paint(el.getContext('2d'),w,h);
+  const el=document.createElement('canvas'),c=el.getContext('2d'),k=phone?.5:1;
+  el.width=w*k;el.height=h*k;
+  if(phone)c.scale(k,k);
+  paint(c,w,h);
   const map=new T.CanvasTexture(el);
   map.colorSpace=T.SRGBColorSpace;
   return map;
@@ -240,7 +243,7 @@ export function buildWarehouse(scene,a,worker){
   const key=new T.DirectionalLight(new T.Color(...a.grid.sun.color),a.grid.sun.energy);
   key.position.set(...a.grid.sun.direction).multiplyScalar(21);key.castShadow=true;
   Object.assign(key.shadow.camera,{left:-12,right:12,bottom:-11,top:11,near:.5,far:46});
-  key.shadow.mapSize.set(4096,4096);key.shadow.bias=-.00014;key.shadow.normalBias=.012;
+  key.shadow.mapSize.setScalar(phone?2048:4096);key.shadow.bias=-.00014;key.shadow.normalBias=phone?.02:.012;
   scene.add(key,key.target);
   const beacon=new T.SpotLight(0xffcc44,2.5,4.2,.83,.76);
   beacon.castShadow=true;beacon.shadow.mapSize.set(512,512);

@@ -20,9 +20,17 @@ Press **F** or tap **Forklift** with empty hands. The worker walks to the cab. U
 
 Sort a shift of six shipments in a Three.js freight depot. Each crate has a dock label. Stack two at each destination as quickly as you can. A misroute adds five seconds to the clock and leaves the load in your hands.
 
-Use WASD or the arrows to run relative to the camera. Hold **Shift** while moving to walk. On mobile, push the stick partway to walk or fully to run. Carrying a crate automatically slows you to a walk. Walk to the front of a station and press E or Space to lift or stack. Select a dock by clicking its marker or pressing 1, 2 or 3 to walk straight there. Moving manually interrupts the walk. A lift or release finishes once it starts. E returns to receiving when empty. The phone layout includes a thumb stick and tap controls.
+Use WASD or the arrows to run relative to the camera. Hold **Shift** while moving to walk. On mobile, push the stick partway to walk or fully to run. Carrying a crate automatically slows you to a walk. Walk to the front of a station and press E or Space to lift or stack. Select a dock by clicking its marker or pressing 1, 2 or 3 to walk straight there. On a phone tap A, B or C, and pinch to zoom. Moving manually interrupts the walk. A lift or release finishes once it starts. E returns to receiving when empty. The phone layout includes a thumb stick and tap controls.
 
 Drag to orbit, scroll to zoom and press C for the overhead or close camera. Esc pauses, with controls and a restart option. The clock starts on the first action. The game is silent. An isolated arcade iframe may prevent a best time from surviving a reload.
+
+## Phones
+
+A touch screen (`pointer: coarse`, never memory or window size) loads its own small files from `assets/phone/`: 4 MB instead of 147, and about a tenth of the graphics memory. A computer keeps the full files and picture. [tools/phone/make.mjs](tools/phone/make.mjs) makes the small files from the full ones. The figure keeps all its vertices, because the hands, boots and gait address single ones. The forklift keeps its nodes and pivots, with a tenth of the triangles and one shared sheet of pictures.
+
+[phone.js](src/phone.js) loads them, sends the pictures to the graphics card and builds every shader behind the loading bar, then frees the decoded copies. The canvas stays below 1.5 million pixels and gets smaller when the phone slows down. Zipped, the whole build must stay below the Arcade's 150 MiB. It has less than 1 MiB to spare.
+
+`node tests/phone.mjs` checks the files, the memory and every control under a finger in four window shapes, with the left thumb on the stick where it would be.
 
 ## Build and verify
 

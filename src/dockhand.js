@@ -1,9 +1,10 @@
 import {BufferGeometry,Color,DataTexture,DoubleSide,Float32BufferAttribute,LinearFilter,LinearMipmapLinearFilter,MeshStandardMaterial,RepeatWrapping,SkinnedMesh,SRGBColorSpace,Uint16BufferAttribute} from 'three';
+import {phone} from './device.js';
 
 // A 1K swatch supplies the thread pattern. White albedo is dyed by the vertex colors.
 // Independent warp/weft relief, scuffs and gloss survive the tool-free offline build.
 function fabric(){
-  const size=1024, maps=Array.from({length:3},()=>new Uint8Array(size*size*4));
+  const size=phone?512:1024, maps=Array.from({length:3},()=>new Uint8Array(size*size*4));
   const [albedo,normal,rough]=maps;
   let seed=2781;
   const noise=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296-.5);

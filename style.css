@@ -1,5 +1,5 @@
-*{box-sizing:border-box;touch-action:none;user-select:none}
-:root{--y:#ffcf40;--gap:clamp(12px,2vw,32px)}
+*{box-sizing:border-box;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+:root{--y:#ffcf40;--gap:clamp(12px,2vw,32px);--spring:linear(0,0.053,0.174,0.321,0.469,0.602,0.714,0.804,0.873,0.923,0.959,0.982,0.997,1.005,1.01,1.011,1.011,1.01,1.008,1.006,1)}
 html,body,#viewport,#hud,#boot,#dialog{position:absolute;inset:0;margin:0;width:100%;height:100%;overflow:hidden}
 body{font:15px Arial,Helvetica,sans-serif;color:white;background:#10171b}
 [hidden]{display:none!important}
@@ -37,7 +37,8 @@ footer,#callout{position:absolute;bottom:var(--gap);left:50%;transform:translate
 .tag{position:absolute;transform:translate(-50%,-50%);padding:7px 13px;color:white;background:#101b23e8;border:1px solid var(--t);border-bottom:4px solid var(--t);font:bold 14px Arial}
 .tag:after{content:'';position:absolute;bottom:-10px;left:calc(50% - 7px);border:7px solid transparent;border-bottom:0;border-top-color:var(--t)}
 #callout{bottom:calc(var(--gap) + 88px);background:#0a161ff2;color:#fff;padding:10px 15px;font-weight:700;border-radius:6px}
-#callout:empty{display:none}
+#callout{opacity:0;translate:0 6px}
+#callout.on{opacity:1;translate:0 0}
 #dialog,#boot{display:grid;place-items:center;background:#0a161dbb;backdrop-filter:blur(6px)}
 section{max-width:min(92%,470px);padding:32px;max-height:95vh;overflow:auto;touch-action:pan-y}
 section *{touch-action:pan-y}
@@ -49,6 +50,7 @@ p{line-height:1.55;color:#d4dfe4}
 #boot small,section small{color:var(--y)}
 #rail{height:5px;margin-top:26px;background:#fff2}
 #rail i{background:var(--y);height:100%;display:block;width:3%;transition:width .25s}
+#again{margin-top:18px}
 #pad{display:none;position:absolute;width:108px;height:108px;bottom:22px;left:22px;border:2px solid #fff8;background:#14191f66;border-radius:50%;place-items:center}
 #pad i{display:block;width:45px;height:45px;border-radius:50%;background:#fff9}
 @media(max-width:1080px),(pointer:coarse){#keys{display:none}}
@@ -132,4 +134,124 @@ small{font-size:9px}
  .driving #cam{bottom:var(--gap)}
  .driving footer{left:50%;transform:translateX(-50%)}
  .driving #callout{bottom:74px}
+}
+
+/* Screens, panels and words come and go on a short spring. */
+#boot,#dialog,#instruments,#choices,#action,#callout,.tag,section{transition:opacity .34s var(--spring),scale .42s var(--spring),translate .42s var(--spring),display .34s allow-discrete}
+#boot[hidden],#dialog[hidden],#instruments[hidden],#choices[hidden],#action[hidden],.tag[hidden]{opacity:0;pointer-events:none}
+#dialog[hidden] section{scale:.96;translate:0 14px}
+@starting-style{
+ #dialog,#instruments,#choices,#action,.tag{opacity:0}
+ #dialog section{scale:.96;translate:0 14px}
+}
+/* The two share one place on the ticket, so only the arriving one fades. */
+#hud #choices[hidden],#hud #action[hidden]{transition:none}
+#stamp,#bars i{transition:background .3s}
+#bars i{animation:grow .4s var(--spring)}
+@keyframes grow{from{scale:0 1}}
+.said,.gone{display:inline-block}
+.gone{position:absolute;pointer-events:none}
+.thumbs{display:none}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation:none!important}}
+
+/* Touch screens: every control is 44 px or more, the top left corner stays free for the page around the
+   game, the thumbs get the two lower corners. Upright first, then on its side, then the small box. */
+@media(pointer:coarse){
+ :root{--gap:8px;--top:max(8px,env(safe-area-inset-top));--r:max(8px,env(safe-area-inset-right));--b:max(8px,env(safe-area-inset-bottom));--l:max(8px,env(safe-area-inset-left));--stick:116px}
+ .keys,#hud header,#hud #keys,#hud kbd{display:none}
+ .thumbs{display:inline}
+ .thumbs b{display:block;font-size:14px;letter-spacing:0;color:white}
+ button,#pad{-webkit-tap-highlight-color:transparent}
+ button{transition:scale .3s var(--spring),filter .2s,opacity .2s}
+ button:hover{filter:none}
+ button.held{scale:.95;filter:brightness(1.2)}
+ #hud .plate,#dialog .plate{border-color:#ffffff14}
+ #hud #pause,#hud #cam{top:var(--top);right:var(--r);bottom:auto;width:44px;height:44px}
+ #hud #cam{top:calc(var(--top) + 52px)}
+ #hud #mount{top:calc(var(--top) + 104px);right:var(--r);left:auto;height:44px;width:108px;padding:0 10px;gap:7px;font-size:14px;color:var(--y);border-color:#ffffff14}
+ #hud #mount svg{width:26px;flex:none}
+ #hud aside{top:var(--top);right:calc(var(--r) + 52px);height:44px;padding:0 12px;gap:12px}
+ #hud aside b{font-size:15px;margin-top:2px}
+ #hud aside small,#hud #gauges small,#hud #ticket small{font-size:9px;letter-spacing:1px}
+ #hud aside>div+div{padding-left:12px}
+ #hud #bars{margin-top:3px}
+ #hud #bars i{width:9px}
+ #hud #map{left:var(--l);top:calc(var(--top) + 44px);width:96px}
+ #hud #gauges{left:calc(var(--l) + 104px);right:auto;top:calc(var(--top) + 52px);height:44px;align-items:center;gap:10px;padding:0 11px}
+ #hud #gauges div{min-width:36px}
+ #hud #gauges div+div{min-width:52px;padding-left:10px}
+ #hud #gauges b{font-size:14px;margin-top:2px}
+ #hud #pad{left:var(--l);bottom:calc(var(--b) + 74px);width:var(--stick);height:var(--stick);border:0;background:#0d151b80}
+ #hud #pad i{width:42%;height:42%;background:#ffffffb8;transition:transform .32s var(--spring)}
+ #hud #pad.held i{transition:none}
+ #hud #hydraulics{right:var(--r);bottom:calc(var(--b) + 74px);flex-direction:column;gap:8px}
+ #hud #hydraulics button{width:108px;height:54px;padding:0 10px;font-size:14px;border:0;transition:scale .3s var(--spring),filter .2s}
+ #hud #hydraulics .pressed{transform:none;scale:.95;filter:brightness(1.3)}
+ #hud footer{left:var(--l);right:var(--r);bottom:var(--b);transform:none;transition:right .42s var(--spring),left .42s var(--spring)}
+ #hud #ticket{position:relative;width:100%;min-width:0;max-width:none;height:64px;padding:8px;gap:10px}
+ #hud #stamp{width:40px;height:40px;font-size:25px;flex:none}
+ #hud #task{font-size:16px;white-space:normal;line-height:1.12;margin-top:2px}
+ #hud #action{width:112px;min-width:0;height:48px;padding:0 8px;font-size:15px}
+ #hud #choices{position:absolute;right:8px;top:8px;gap:8px;transition:opacity .34s var(--spring),display .34s allow-discrete}
+ #hud #action{position:absolute;right:8px;top:8px;transition:opacity .34s var(--spring),display .34s allow-discrete,scale .3s var(--spring)}
+ #hud #choices button{width:48px;height:48px;font-size:19px}
+ #hud #ticket:has(#choices:not([hidden])) #task{max-width:calc(100vw - 258px)}
+ #hud #callout{left:50%;bottom:auto;top:calc(var(--top) + 162px);transform:translateX(-50%);width:max-content;max-width:calc(100% - 16px);white-space:normal;text-align:center;font-size:13px;line-height:1.25;padding:8px 12px}
+ /* The visible sign is smaller than the area that takes the finger. */
+ #hud .tag{border:9px solid transparent;border-radius:15px;background:#101b23f0 padding-box;box-shadow:none;padding:5px 11px 8px;min-width:44px;min-height:46px;font-size:13px}
+ #hud .tag:before{content:'';position:absolute;inset:auto 0 0;height:3px;border-radius:0 0 6px 6px;background:var(--t)}
+ #hud .tag:after{bottom:-7px}
+
+ #dialog section{display:flex;flex-direction:column;width:min(100% - 16px,440px);max-width:none;max-height:calc(100% - 16px);padding:18px}
+ #dialog #eyebrow{display:none}
+ #dialog h1{font-size:26px;margin:0;letter-spacing:-.6px}
+ #dialog p{margin:8px 0 0;font-size:14px;line-height:1.45}
+ #dialog #ways{order:1;display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+ #dialog #help,#dialog #truckHelp{order:2;margin-top:14px}
+ #dialog #ways button{margin:0;flex:1 1 120px;height:48px;padding:0 12px;font-size:15px}
+ #dialog #ways #resume{flex-basis:100%}
+ #dialog #resume[hidden]+#restart{background:var(--y);color:#10171b}
+ #boot section{width:min(100% - 32px,440px);padding:16px}
+ #rail i{width:100%;transform:scaleX(.03);transform-origin:0 0;transition:transform .35s ease-out}
+}
+@media(pointer:coarse) and (orientation:landscape){
+ #hud #cam{top:var(--top);right:calc(var(--r) + 52px)}
+ #hud #mount{top:var(--top);right:calc(var(--r) + 104px)}
+ #hud #mount span{display:inline}
+ #hud aside{right:calc(var(--r) + 220px)}
+ #hud #pad,#hud #hydraulics{bottom:var(--b)}
+ #hud footer{left:auto;width:min(420px,100% - var(--stick) - var(--l) - var(--r) - 12px)}
+ #hud.driving footer{right:calc(var(--r) + 120px);width:min(340px,100% - var(--stick) - var(--l) - var(--r) - 132px)}
+ #hud #callout{top:calc(var(--top) + 56px)}
+ #dialog section{width:min(100% - 16px,620px)}
+ #dialog #ways #resume{flex-basis:140px}
+}
+@media(pointer:coarse) and (orientation:landscape) and (max-width:560px){
+ :root{--stick:92px}
+ #hud #mount{width:44px;padding:0}
+ #hud #mount span,#hud.driving #mount svg{display:none}
+ #hud.driving #mount span{display:inline}
+ #hud aside{right:calc(var(--r) + 156px);gap:8px;padding:0 9px}
+ #hud aside small,#hud #bars{display:none}
+ #hud aside b{margin:0;font-size:14px}
+ #hud aside>div+div{padding-left:8px}
+ #hud #map{width:64px}
+ #hud #gauges{left:calc(var(--l) + 72px);height:36px;padding:0 9px}
+ #hud #hydraulics{gap:6px}
+ #hud #hydraulics button{width:92px;height:46px}
+ #hud.driving footer{right:calc(var(--r) + 100px);width:calc(100% - var(--stick) - var(--l) - var(--r) - 108px)}
+ #hud #ticket{height:60px;padding:6px;gap:7px}
+ #hud #ticket small{display:none}
+ #hud #stamp{width:34px;height:34px;font-size:21px}
+ #hud #task{font-size:13px;letter-spacing:-.2px}
+ #hud #ticket:has(#choices:not([hidden])) #task{max-width:46px}
+ #hud #action{width:84px;top:6px;right:6px;font-size:14px}
+ #hud #choices{gap:4px;top:6px;right:6px}
+ #hud #choices button{width:44px}
+ #hud #callout{left:calc(var(--l) + 72px);right:var(--r);top:calc(var(--top) + 92px);transform:none;width:auto;max-width:none;padding:3px 8px;font-size:11px}
+ #dialog section{padding:12px}
+ #dialog h1{font-size:19px;margin-left:78px}
+ #dialog #stats{margin:2px 0 0 78px;font-size:12px}
+ #dialog #ways{margin-top:12px}
+ #dialog #ways button,#dialog #ways #resume{flex:1 1 90px;font-size:13px;padding:0 4px}
 }

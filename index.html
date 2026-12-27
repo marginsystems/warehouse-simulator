@@ -34,7 +34,7 @@
   <div id="callout" role="status" aria-label="Shift updates"></div>
   <footer><div id="ticket" class="plate">
      <div id="stamp">A</div><div><small id="detail">NEXT SHIPMENT</small><strong id="task"></strong></div>
-     <button id="action"></button>
+     <button id="action"><kbd>E</kbd><span></span></button>
      <div id="choices" hidden aria-label="Select destination"></div>
   </div></footer>
   <div id="keys"><kbd>WASD</kbd> Run &nbsp; <kbd>Shift</kbd> Walk &nbsp; <kbd>Drag</kbd> Look &nbsp; <kbd>C</kbd> Camera</div>
@@ -44,12 +44,12 @@
 <div id="dialog" hidden>
   <section class="plate"><small id="eyebrow">WAREHOUSE SIMULATOR</small>
   <h1 id="heading">Shift paused</h1><p id="stats"></p>
-  <p id="help">Read each crate’s label and stack two at each dock. Move with WASD, arrows or the thumb stick. Hold Shift to walk, or tilt the stick partway. Press E near a station to lift or stack. You can also select a dock by clicking its sign or pressing 1, 2 or 3. Press E to return for the next crate.<br><br>Drag to look around. Scroll to zoom. C changes the camera. Esc pauses. Each wrong dock adds 5 seconds.</p>
-  <p id="truckHelp">Press F or tap Forklift with empty hands to get in. Use W and S to drive and A and D to steer. Hold Space to brake. On a phone use the stick and release it to slow down.<br><br>Drive straight into a pallet with the forks low. Hold E to raise. Carry the pallet to its lettered pad, hold Q to lower and reverse until the forks clear. C changes the camera. Stop, lower the forks and press F to get out.</p>
-  <button id="resume">Resume shift</button><button id="restart">Restart</button><button id="resetTruck">Reset forklift</button></section>
+  <p id="help"><span class="keys">Read each crate’s label and stack two at each dock. Move with WASD, arrows or the thumb stick. Hold Shift to walk, or tilt the stick partway. Press E near a station to lift or stack. You can also select a dock by clicking its sign or pressing 1, 2 or 3. Press E to return for the next crate.<br><br>Drag to look around. Scroll to zoom. C changes the camera. Esc pauses. Each wrong dock adds 5 seconds.</span><span class="thumbs"><b>On foot</b>Stack two crates at each dock. Tap the yellow button to lift one, then tap A, B or C to carry it to the dock on its label. Or walk there with the stick: tilt it partway to walk, fully to run. Each wrong dock adds 5 seconds.<br><br>Drag to look around, pinch to zoom, and tap the camera for another view.</span></p>
+  <p id="truckHelp"><span class="keys">Press F or tap Forklift with empty hands to get in. Use W and S to drive and A and D to steer. Hold Space to brake. On a phone use the stick and release it to slow down.<br><br>Drive straight into a pallet with the forks low. Hold E to raise. Carry the pallet to its lettered pad, hold Q to lower and reverse until the forks clear. C changes the camera. Stop, lower the forks and press F to get out.</span><span class="thumbs"><b>Forklift</b>Tap Forklift with empty hands to get in. Push the stick to drive and steer. Let go to stop.<br><br>Drive straight into a pallet with the forks low and hold Raise. Carry it to the pad with its letter, hold Lower, then back out until the forks clear. To get out, stop with the forks down and tap Exit.</span></p>
+  <div id="ways"><button id="resume">Resume shift</button><button id="restart">Restart</button><button id="resetTruck">Reset forklift</button></div></section>
 </div>
 <div id="boot">
-  <section><small>FREIGHT OPERATIONS &nbsp; / &nbsp; 01</small><h1>Warehouse Simulator</h1><div id="rail"><i></i></div><p id="progress">Opening the warehouse…</p></section>
+  <section><small>FREIGHT OPERATIONS &nbsp; / &nbsp; 01</small><h1>Warehouse Simulator</h1><div id="rail"><i></i></div><p id="progress">Opening the warehouse…</p><button id="again" hidden>Try again</button></section>
 </div>
 <script src="game.js" defer></script>
 </body></html>
