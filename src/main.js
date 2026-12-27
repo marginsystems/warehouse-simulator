@@ -17,7 +17,7 @@ async function assets(){
   const textures=new T.TextureLoader();
   const a={},grid=a.grid=await fetch(dir+'grid.json').then(r=>r.json());
   let count=0;
-  const list={forklift:'forklift',idle:'Idle_Loop',walk:'Walk_Loop',jog:'Jog_Fwd_Loop',ranger:'ranger',man:'man',pallet:'pallet',carton:'carton',cone:'cone',crate:'crate'};
+  const list={forklift:'forklift',ranger:'ranger',man:'man',pallet:'pallet',carton:'carton',cone:'cone',crate:'crate'};
   const jobs=Object.entries(list).map(([k,n])=>[k,loader.loadAsync(dir+n+'.glb')]);
   for(const [k,n] of Object.entries({diffuse:'Diffuse',normal:'nor_gl',arm:'arm',light:'light'}))
     jobs.push([k,textures.loadAsync(dir+n+(['normal','arm'].includes(k)?'.jpg':'.webp'))]);
@@ -47,11 +47,15 @@ async function boot(){
   const a=await assets(),worker=makeWorker(a);
   a.room.mapping=T.EquirectangularReflectionMapping;
   scene.environment=a.room;scene.environmentIntensity=.38;
-  const update=buildWarehouse(scene,a,worker);
+  const {update,stepWorker}=buildWarehouse(scene,a,worker);
   const aniso=Math.min(16,renderer.capabilities.getMaxAnisotropy());
   scene.traverse(o=>{if(o.isMesh)for(const m of [].concat(o.material))
     for(const t of Object.values(m))if(t?.isTexture&&!t.isData3DTexture)t.anisotropy=aniso});
-  let f=newFreight(),s=start(Math.random,floorNavigation(f.truck)),paused=false,elapsed=0,accum=0,mode=0,yaw=.22,pitch=.105,zoom=2.96;
+  // Keep the boots above the shipment panel throughout a full stride.
+  const onFoot=[.22,.20,3.95];
+  let f=newFreight(),s=start(Math.random,floorNavigation(f.truck)),paused=false,elapsed=0,accum=0,mode=0;
+  let [yaw,pitch,zoom]=onFoot;
+  stepWorker(s,1/120,true);
   let moving=null,stick=null,sx=0,sz=0;
   const dash=createDashboard(),buttons=new Set();
   const keys=new Set(),pad=$('#pad'),dialog=$('#dialog');
@@ -62,7 +66,7 @@ async function boot(){
   function view(i){
     mode=i;
     if(f.active){[yaw,pitch,zoom]=[[-.53,.55,5.95],[0,1.22,7.3],[-1.10,.27,3.9]][mode];return}
-    [yaw,pitch,zoom]=[[.22,.105,2.96],[0,.51,5.4],[1.12,.085,1.87]][mode];
+    [yaw,pitch,zoom]=[onFoot,[0,.51,5.4],[1.12,.085,1.87]][mode];
   }
   function clear(){
     keys.clear();buttons.clear();$('#raise').classList.remove('pressed');$('#lower').classList.remove('pressed');moving=stick=null;sx=sz=0;$('#pad i').style.transform='';
@@ -86,7 +90,7 @@ async function boot(){
     $('#restart').textContent=s.finished?'New shift':'Restart';
   }
   $('#restart').onclick=()=>{
-    f=newFreight();s=start(Math.random,floorNavigation(f.truck));view(0);pause(false);worker.reset();
+    f=newFreight();s=start(Math.random,floorNavigation(f.truck));view(0);pause(false);stepWorker(s,1/120,true);
   };
   $('#resetTruck').onclick=()=>{
     if(s.carrying){
@@ -117,6 +121,7 @@ async function boot(){
     if(!p){notify(f,'Leave space beside the cab');return}
     d.speed=0;
     s.x=p.x;s.z=p.z;s.yaw=d.yaw+Math.PI;f.active=false;
+    stepWorker(s,1/120,true);
     s.noticeTime=s.warn=s.flash=0;
     clear();view(1);yaw=d.yaw+(Math.cos(d.yaw)*(p.x-d.x)-Math.sin(d.yaw)*(p.z-d.z)>0 ? .78 : -.78);
   }
@@ -144,7 +149,7 @@ async function boot(){
   });
   on(window,'keydown',e=>{
     const k=e.code;
-    if(!/^(Key[WASDCEQF]|Digit[123]|Arrow(Up|Down|Left|Right)|Escape|Space)$/.test(k))return;
+    if(!/^(Key[WASDCEQF]|ShiftLeft|ShiftRight|Digit[123]|Arrow(Up|Down|Left|Right)|Escape|Space)$/.test(k))return;
     if(k==='Space'&&paused)return;
     e.preventDefault();
     if(e.repeat)return;
@@ -197,7 +202,7 @@ async function boot(){
     const dx=Math.sin(angle),dz=Math.cos(angle);
     const ahead=mode===2?1.04:.43;
     if(truck)focus.set(d.x-Math.sin(d.yaw)*ahead,mode===2?.64:.92,d.z-Math.cos(d.yaw)*ahead);
-    else focus.set(s.x,mode===2?1.32:mode===1?1.13:1.29,s.z);
+    else focus.set(s.x,mode===2?1.32:mode===1?1.13:1.015,s.z);
     if(!truck&&s.route===BOARD){
       focus.x+=(d.x-s.x)*.43;
       focus.z+=(d.z-s.z)*.43;
@@ -264,8 +269,9 @@ async function boot(){
         advance(f,input,1/120);
         if(s.started)s.clock+=1/120;
       }else{
-        tick(s,1/120,u*cs+v*sn,v*cs-u*sn);
+        tick(s,1/120,u*cs+v*sn,v*cs-u*sn,keys.has('ShiftLeft')||keys.has('ShiftRight'));
         if(s.boarding){enter();accum=0;break}
+        stepWorker(s,1/120);
       }
       accum-=1/120;
     }

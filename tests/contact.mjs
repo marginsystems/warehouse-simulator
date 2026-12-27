@@ -12,8 +12,8 @@ import {Raycaster} from 'three';
 // a conservative approximation of a recessed panel backed by outer ribs.
 import {makeWorker,skinPoint} from '../src/worker.js';
 import {start,request,tick,target,loadPose} from '../src/shift.js';
-const [man,ranger,idle,walk,jog,tote]=await Promise.all(['man','ranger','Idle_Loop','Walk_Loop','Jog_Fwd_Loop','crate'].map(load));
-const w=makeWorker({man,ranger,idle,walk,jog}),crate=tote.scene;
+const [man,ranger,tote]=await Promise.all(['man','ranger','crate'].map(load));
+const w=makeWorker({man,ranger}),crate=tote.scene;
 crate.updateMatrixWorld(true);
 for(const hand of w.arms){
  const ray=new Raycaster(hand.anchor.clone().add(new V(hand.sign*.1,0,0)),new V(-hand.sign,0,0));
@@ -21,12 +21,15 @@ for(const hand of w.arms){
  assert(hit && hit.point.distanceTo(hand.anchor)<.0001);
 }
 // Walk the same route with uncorrected arms for a direct before/after comparison.
-const inputs=await Promise.all(['man','ranger','Idle_Loop','Walk_Loop','Jog_Fwd_Loop'].map(load));
-const baseline=makeWorker(Object.fromEntries(['man','ranger','idle','walk','jog'].map((key,i)=>[key,inputs[i]])));
+const inputs=await Promise.all(['man','ranger'].map(load));
+const baseline=makeWorker(Object.fromEntries(['man','ranger'].map((key,i)=>[key,inputs[i]])));
 const tests=[];
 for(let rate of [60,30,120]){
  const dt=1/rate,s=start(()=>.347),v=new V(), err={rate,seconds:0,samples:0,fixedOffsetMm:0,freeOffsetMm:0,gap:0,penetration:0,slip:0,offset:0,envelope:{},transitions:{}};
  let n=0;
+ for(const actor of [w,baseline]){
+  actor.root.position.set(s.x,0,s.z);actor.root.rotation.y=s.yaw;actor.reset();
+ }
  while(!s.finished && n++<100*rate){
   if(!s.anim&&s.route===null)request(s,target(s));
   tick(s,dt);const pose=loadPose(s);

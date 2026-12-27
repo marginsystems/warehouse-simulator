@@ -20,7 +20,7 @@ Press **F** or tap **Forklift** with empty hands. The worker walks to the cab. U
 
 Sort a shift of six shipments in a Three.js freight depot. Each crate has a dock label. Stack two at each destination as quickly as you can. A misroute adds five seconds to the clock and leaves the load in your hands.
 
-Use WASD or the arrows to move relative to the camera. Walk to the front of a station and press E or Space to lift or stack. Select a dock by clicking its marker or pressing 1, 2 or 3 to walk straight there. Moving manually interrupts the walk. A lift or release finishes once it starts. E returns to receiving when empty. The phone layout includes a thumb stick and tap controls.
+Use WASD or the arrows to run relative to the camera. Hold **Shift** while moving to walk. On mobile, push the stick partway to walk or fully to run. Carrying a crate automatically slows you to a walk. Walk to the front of a station and press E or Space to lift or stack. Select a dock by clicking its marker or pressing 1, 2 or 3 to walk straight there. Moving manually interrupts the walk. A lift or release finishes once it starts. E returns to receiving when empty. The phone layout includes a thumb stick and tap controls.
 
 Drag to orbit, scroll to zoom and press C for the overhead or close camera. Esc pauses, with controls and a restart option. The clock starts on the first action. The game is silent. An isolated arcade iframe may prevent a best time from surviving a reload.
 
@@ -33,6 +33,7 @@ npm ci --ignore-scripts --no-audit --no-fund
 node tests/shift.mjs
 node tests/driving.mjs
 node tests/freight.mjs
+node tests/gait.mjs
 node tests/seat.mjs
 node tools/forklift/verify.mjs
 node tests/contact.mjs
@@ -47,7 +48,7 @@ With the server running, open http://localhost:8128 or run `node tests/smoke.mjs
 
 - A 120 Hz fixed simulation in [shift.js](src/shift.js) owns the player and crate transforms. [Walking routes](src/walk.js) check the aisle and final reach against the parked vehicle and pallets. Cargo remains kinematic. Tables use stationary rollers.
 - [Driving](src/driving.js) uses rear steering about a front axle reference, oriented collision boxes, signed wheel travel and a slower loaded speed. The two tines must fit the pallet openings and pass the pallet centre before raising a load. Light steering assistance helps with the last part of a straight approach. The weight and braking model is an arcade approximation. Cargo stays level on the forks and tipping is outside the simulation.
-- [worker.js](src/worker.js) fits the Quaternius animations, blends the gait, plants the feet, then solves two arm chains after locomotion. The controls are on the prop. Each wrist is refined against an actual deformed palm vertex. A second placement raises the crate before advancing. Fingers use authored curls.
+- [worker.js](src/worker.js) uses the [procedural stride](src/motion/procedural-stride.js) from [threejs-skills 0.1.10](https://github.com/marginsystems/threejs-game-rendering/tree/c2d2483a7257f7857663d6fc4c6f85c2c6893cb6/skills/threejs-character-animation). Actual travel drives foot placement at 120 Hz. Rigid boot soles stay planted while the knees bend, then the arms reach for the crate. The controls are on the prop. Each wrist is refined against an actual deformed palm vertex. A second placement raises the crate before advancing. Fingers use authored curls.
 - [Contact tests](tests/contact.mjs) raycast the two panel targets and check the worst tracking offset, approximate hand penetration and sleeve clearance. The envelope approximation cannot rule out every triangle intersection. The grip models visual contact and does not simulate forces.
 - [Warehouse lighting](tools/lighting/README.md) describes the Blender Cycles proxy scene, 2048² linear atlas, 17,220 six-direction probes and bake steps. Rebuild both after moving a static wall, rack bank, roof or light. [Bake report](evidence/bake.json). The live sun uses a 4096² shadow map. The current station adds a spotlight and matching local bounce. Atmospheric scattering approximates the three roof openings. The room HDR is used for specular light inside the enclosed building.
 - The renderer draws directly to a multisampled WebGL canvas at device resolution and requests up to 16× anisotropy. If four samples are unavailable it requests double linear resolution. The full 4K material sets require substantial texture memory. A desktop GPU is recommended.
@@ -75,4 +76,4 @@ The [forklift conversion](tools/forklift/README.md) starts from NVIDIA's seated 
 
 The web pack preserves the 4096² crate, carton and pallet textures in lossless WebP. The cone has 2048² textures. The cone's source normal map is flat. The 4K concrete albedo is encoded to WebP and its original 4K normal and ARM images are kept. The atlas is lossless WebP. The indoor panorama is filtered from the 4K source to 2048 × 1024 for specular sampling. No atmospheric sky is visible.
 
-The player starts from Stride's Quaternius body, outfit and compatible clips. The bundled head has a material pass for eyes and brows, reproducible with tools/face.mjs and sharp 0.34.5 on the original man.glb. Hair is attached to the head and the safety kit follows the skeleton. The [SimReady](https://github.com/marginsystems/threejs-game-rendering/tree/main/skills/threejs-simready) and [contact rigging](https://github.com/marginsystems/threejs-game-rendering/tree/main/skills/threejs-contact-rigging) skills explain how to adapt these techniques to other games.
+The player starts from Stride's Quaternius body and outfit. The bundled head has a material pass for eyes and brows, reproducible with tools/face.mjs and sharp 0.34.5 on the original man.glb. Hair is attached to the head and the safety kit follows the skeleton. The [SimReady](https://github.com/marginsystems/threejs-game-rendering/tree/main/skills/threejs-simready) and [contact rigging](https://github.com/marginsystems/threejs-game-rendering/tree/main/skills/threejs-contact-rigging) skills explain how to adapt these techniques to other games.

@@ -8,8 +8,8 @@ import {makeWorker,skinPoint} from '../src/worker.js';
 globalThis.self=globalThis;
 globalThis.createImageBitmap=async()=>({width:1,height:1});
 const load=async n=>new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(new Uint8Array(readFileSync('assets/'+n+'.glb')).buffer,'');
-const [man,ranger,idle,walk,jog]=await Promise.all(['man','ranger','Idle_Loop','Walk_Loop','Jog_Fwd_Loop'].map(load));
-const worker=makeWorker({man,ranger,idle,walk,jog}),get=name=>worker.root.getObjectByName(name);
+const [man,ranger]=await Promise.all(['man','ranger'].map(load));
+const worker=makeWorker({man,ranger}),get=name=>worker.root.getObjectByName(name);
 
 import {createDriver} from '../src/seat.js';
 import {TRUCK} from '../src/truck-spec.js';

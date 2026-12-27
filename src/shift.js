@@ -55,7 +55,7 @@ function move(s,x,z,dt){
     s.z=clamp(s.z+dt*s.vz,-4.06,2.1);
   }
   s.speed=Math.hypot(s.x-oldX,s.z-oldZ)/dt;
-  if(s.speed>.035)s.yaw+=turn(s.yaw,Math.atan2(s.vx,s.vz))*Math.min(1,dt*16);
+  if(s.speed>.035)s.yaw+=turn(s.yaw,Math.atan2(s.x-oldX,s.z-oldZ))*Math.min(1,dt*16);
 }
 function handle(s,dt){
   const a=s.anim,d=docks[a.i],drop=!!a.i;
@@ -77,7 +77,7 @@ function handle(s,dt){
     if(s.done===s.order.length)s.finished=true;
   }
 }
-export function tick(s,dt,x=0,z=0){
+export function tick(s,dt,x=0,z=0,walk=false){
   if(s.finished)return;
   if(s.started)s.clock+=dt;
   s.noticeTime=Math.max(0,s.noticeTime-dt);
@@ -85,7 +85,7 @@ export function tick(s,dt,x=0,z=0){
   if(s.anim)return handle(s,dt);
   const power=Math.hypot(x,z);
   if(power>.08){s.route=null;s.started=true}
-  let speed=s.carrying?1.55:3.7;
+  let speed=s.carrying||(walk&&s.route===null)?1.55:3.7;
   if(s.route!==null){
     const i=s.route,d=s.nav?s.path[0]:docks[i];
     const dz=d.z+(s.nav?0:i?.56:-.56)-s.z,dx=d.x-s.x,r=Math.hypot(dx,dz);

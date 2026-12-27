@@ -230,7 +230,7 @@ export function buildWarehouse(scene,a,worker){
     cargo.add(g);return {g,decals,shadow:shade(hall,0,top,0,1.06,.66,.88)};
   });
   const driver=createDriver(worker);
-  let wasDriving=false;
+
   cargo.add(worker.root);
   const foot=shade(hall,0,0,0,1.25,.8,.75);
   cargo.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});
@@ -248,7 +248,19 @@ export function buildWarehouse(scene,a,worker){
   beacon.shadow.bias=-.001;beacon.shadow.normalBias=.009;
   const bounce=new T.PointLight(0xffd86a,.45,2.1);
   scene.add(beacon,beacon.target,bounce);
-  return (s,time,dt,f,truck)=>{
+  // Sample travel and grip on the same tick, even when a frame spans several ticks.
+  function stepWorker(s,dt,reset=false){
+    if(reset)driver.release();
+    worker.root.position.set(s.x,0,s.z);worker.root.rotation.y=s.yaw;
+    if(reset)worker.reset();
+    const crate=crates[s.done]?.g;
+    if(s.grip>0&&crate){
+      const pose=loadPose(s);
+      crate.position.set(pose.x,pose.y,pose.z);crate.rotation.y=pose.yaw;
+    }
+    worker.update({dt,grip:s.grip,crate});
+  }
+  function update(s,time,dt,f,truck){
     updateFleet(f,truck,time);
     const active=task(f);
     const next=f.active&&active>=0
@@ -272,10 +284,8 @@ export function buildWarehouse(scene,a,worker){
       shadow.visible=k<s.done||!s.lift;
     }
     foot.visible=!f.active;
-    if(f.active){driver.update(truck,dt);wasDriving=true;return}
-    if(wasDriving){driver.release();worker.reset();wasDriving=false}
-    worker.root.position.set(s.x,0,s.z);worker.root.rotation.y=s.yaw;
-    foot.position.set(s.x,.005,s.z);foot.rotation.z=s.yaw;
-    worker.update({dt,time,speed:s.speed,grip:s.grip,crate:crates[s.done]?.g});
-  };
+    if(f.active)driver.update(truck,dt);
+    else {foot.position.set(s.x,.005,s.z);foot.rotation.z=s.yaw}
+  }
+  return {update,stepWorker};
 }
