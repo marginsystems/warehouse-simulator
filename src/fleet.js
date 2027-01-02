@@ -5,7 +5,7 @@ import {TRUCK} from './truck-spec.js';
 
 // Keep the crate stock and the movable load instances on the same materials.
 // Each load needs its own transform so the forks can lift all eight cartons.
-function load(parent,assets,dock,plate,sign){
+function load(parent,assets,dock,decalGeo,sign){
   const group=new T.Group(),timber=assets.pallet.scene.clone();
   timber.rotation.y+=Math.PI/2;
   group.add(timber);parent.add(group);
@@ -22,15 +22,13 @@ function load(parent,assets,dock,plate,sign){
     group.add(boxes);
   });
   const decal=sign('DOCK  '+dock.code,'#11202c',dock.color,768);
-  for(const s of [-1,1]){
-    plate(group,decal,0,.42,.596*s,.32,.108,s===1?0:Math.PI);
-    plate(group,decal,.396*s,.42,0,.32,.108,s*Math.PI/2);
-  }
-  plate(group,decal,0,.606,0,.58,.196,0,-Math.PI/2);
+  const decals=new T.Mesh(decalGeo,new T.MeshStandardMaterial({map:decal,roughness:.64}));
+  decals.updateMatrix();decals.matrixAutoUpdate=false;
+  group.add(decals);
   group.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});
   return group;
 }
-function dropZone(scene,dock,canvas,plate){
+function dropZone(scene,dock,canvas,plate,geo){
   const ink=canvas(1024,1024,(c,w,h)=>{
     c.fillStyle=dock.color;
     c.fillRect(0,0,w,h);c.clearRect(26,26,w-52,h-52);
@@ -46,12 +44,13 @@ function dropZone(scene,dock,canvas,plate){
       c.lineTo(512,793+i*45);c.lineTo(421,826+i*45);c.fill();
     }
   });
-  const plane=plate(scene,ink,dock.x,.007,dock.z,2.2,2.25,0,-Math.PI/2);
+  const plane=plate(scene,ink,dock.x,.007,dock.z,2.2,2.25,0,-Math.PI/2,geo);
   plane.material.transparent=true;plane.material.depthWrite=false;plane.material.roughness=.67;
+  plane.updateMatrixWorld(true);plane.matrixAutoUpdate=plane.matrixWorldAutoUpdate=false;
   return plane;
 }
 export function fleet(scene,cargo,a,helpers){
-  const {shade,plate,canvas,sign}=helpers;
+  const {shade,plate,canvas,sign,mergePlanes}=helpers;
   const art=createTruck(a.forklift);
   cargo.add(art.root);
   const shadow=new T.Group();scene.add(shadow);
@@ -60,10 +59,19 @@ export function fleet(scene,cargo,a,helpers){
     shade(shadow,side*TRUCK.frontOffset,0,0,.58,.78,.98);
     shade(shadow,side*TRUCK.rearOffset,0,TRUCK.wheelbase,.54,.74,.98);
   }
+  for(const child of shadow.children){child.updateMatrix();child.matrixAutoUpdate=false}
+  const palletDecalGeo=mergePlanes([
+    {x:0,y:.42,z:-.596,w:.32,h:.108,yaw:Math.PI},
+    {x:-.396,y:.42,z:0,w:.32,h:.108,yaw:-Math.PI/2},
+    {x:0,y:.42,z:.596,w:.32,h:.108,yaw:0},
+    {x:.396,y:.42,z:0,w:.32,h:.108,yaw:Math.PI/2},
+    {x:0,y:.606,z:0,w:.58,h:.196,yaw:0,pitch:-Math.PI/2}
+  ]);
+  const dropZoneGeo=new T.PlaneGeometry(2.2,2.25);
   const goods=loads.map(dock=>({
-    mesh:load(cargo,a,dock,plate,sign),
-    zone:dropZone(scene,dock,canvas,plate),
-    contact:shade(scene,0,0,0,1.47,1.9)
+    mesh:load(cargo,a,dock,palletDecalGeo,sign),
+    zone:dropZone(scene,dock,canvas,plate,dropZoneGeo),
+    contact:shade(scene,0,0,0,1.47,1.9,.7,true)
   }));
   return function present(f,d,time){
     art.root.position.set(d.x,0,d.z);

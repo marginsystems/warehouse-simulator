@@ -9,6 +9,13 @@ import files from '../assets/phone/files.json' with {type:'json'};
 // graphics memory. tools/phone/make.mjs makes them and notes their sizes for the bar.
 const breathe=()=>new Promise(done=>setTimeout(done));
 
+function concat(parts,size){
+  if(parts.length===1&&parts[0].byteOffset===0&&parts[0].buffer.byteLength===size)return parts[0];
+  const out=new Uint8Array(size);
+  for(let i=0,off=0;i<parts.length;i++){out.set(parts[i],off);off+=parts[i].byteLength}
+  return out;
+}
+
 export async function loadPhone(show){
   const list=Object.entries({...files,'../grid.json':505,'../probes.bin':137760});
   const total=list.reduce((sum,[,size])=>sum+size,0);
@@ -23,7 +30,7 @@ export async function loadPhone(show){
         parts.push(step.value);mine+=step.value.length;got+=step.value.length;
         show(Math.min(1,got/total),'Loading the warehouse');
       }
-      return new Blob(parts);
+      return {parts,size:mine};
     }catch(error){
       got-=mine;
       if(!again)throw error;
@@ -31,15 +38,16 @@ export async function loadPhone(show){
     }
   }
   const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),a={};
-  const grid=read('../grid.json').then(async file=>a.grid=JSON.parse(await file.text()));
+  const decoder=new TextDecoder();
+  const grid=read('../grid.json').then(({parts,size})=>a.grid=JSON.parse(decoder.decode(concat(parts,size))));
   await Promise.all([grid,
-    read('../probes.bin').then(async file=>a.field=createProbes(await file.arrayBuffer(),await grid)),
+    read('../probes.bin').then(async({parts,size})=>a.field=createProbes(concat(parts,size).buffer,await grid)),
     ...Object.keys(files).map(async file=>{
-      const [name,type]=file.split('.'),data=await read(file);
-      if(type==='glb')a[name]=await loader.parseAsync(await data.arrayBuffer(),'');
-      else if(type==='webp')a[name]=await picture(data);
+      const [name,type]=file.split('.'),{parts,size}=await read(file);
+      if(type==='glb')a[name]=await loader.parseAsync(concat(parts,size).buffer,'');
+      else if(type==='webp')a[name]=await picture(new Blob(parts,{type:'image/webp'}));
       else{
-        const url=URL.createObjectURL(data);
+        const url=URL.createObjectURL(new Blob(parts));
         a[name]=await new HDRLoader().loadAsync(url);
         URL.revokeObjectURL(url);
       }
@@ -47,17 +55,18 @@ export async function loadPhone(show){
   return a;
 }
 // The files are stored upside down, so the bitmap needs no turning on its way to the graphics card.
-async function picture(data){
-  const map=new T.Texture(await createImageBitmap(data.slice(0,data.size,'image/webp')));
+async function picture(blob){
+  const map=new T.Texture(await createImageBitmap(blob));
   map.flipY=false;map.needsUpdate=true;
   return map;
 }
 
 // Filter the room once and keep only the result.
 export function reflect(renderer,room){
-  const maker=new T.PMREMGenerator(renderer),filtered=maker.fromEquirectangular(room).texture;
+  const maker=new T.PMREMGenerator(renderer),target=maker.fromEquirectangular(room);
+  if(room.image&&'data' in room.image)room.image.data=null;
   room.dispose();maker.dispose();
-  return filtered;
+  return target;
 }
 
 // Send every picture and build every shader behind the cover, a few at a time, so the bar keeps moving.
@@ -80,9 +89,11 @@ export async function warm(renderer,scene,camera,extra,show){
     if(++n%3===0){show(.35*n/maps.size,'Unpacking the cargo');await breathe()}
   }
   // The graphics card has its own copy now.
-  for(const {image} of maps){
+  for(const map of maps){
+    const {image}=map;
     if(image?.close)image.close();
     else if(image?.getContext)image.width=image.height=0;
+    else if((map.isDataTexture||map.isData3DTexture)&&image?.data)image.data=null;
   }
   n=0;
   const objects=new Set(looks.values());
@@ -97,6 +108,7 @@ export async function warm(renderer,scene,camera,extra,show){
   for(let ready=0;ready<programs.length&&performance.now()<until;){
     ready=programs.filter(p=>p.isReady()).length;
     show(.6+.4*ready/programs.length,'Switching on the lights');
+    if(ready>=programs.length)break;
     await new Promise(done=>setTimeout(done,40));
   }
   // One frame with everything in it, still behind the cover. It builds the last shadow shaders and sends

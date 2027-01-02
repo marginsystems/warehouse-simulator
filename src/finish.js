@@ -13,20 +13,24 @@ export function finish(scene,steel,paint,surface){
       material.onBeforeCompile=function(shader,renderer){
         prior.call(this,shader,renderer);
         shader.fragmentShader=`
-        float stripLength(vec2 a,vec2 b,float center) {
-          vec2 lo = vec2(center-1.5,-11.0);
-          vec2 hi = vec2(center+1.5,11.0);
+        float stripLength(vec2 a,vec2 b) {
           vec2 inv = 1.0/(b-a+vec2(.00001));
-          vec2 p=(lo-a)*inv, q=(hi-a)*inv;
-          vec2 t0=min(p,q), t1=max(p,q);
-          return max(0.0, min(1.0,min(t1.x,t1.y))-max(0.0,max(t0.x,t0.y)));
+          float py=(-11.0-a.y)*inv.y, qy=(11.0-a.y)*inv.y;
+          float y0=max(0.0,min(py,qy)), y1=min(1.0,max(py,qy));
+          if(y1<=y0)return 0.0;
+          float p0=(-1.5-a.x)*inv.x, q0=(1.5-a.x)*inv.x;
+          float p1=(-7.5-a.x)*inv.x, q1=(-4.5-a.x)*inv.x;
+          float p2=(4.5-a.x)*inv.x, q2=(7.5-a.x)*inv.x;
+          return max(0.0,min(max(p0,q0),y1)-max(min(p0,q0),y0))
+               + max(0.0,min(max(p1,q1),y1)-max(min(p1,q1),y0))
+               + max(0.0,min(max(p2,q2),y1)-max(min(p2,q2),y0));
         }
         vec2 roofHit(vec3 p) {return p.xz + vec2(-.5,-.32)*(10.0-p.y);}
         uniform sampler2D patina;
         `+shader.fragmentShader.replace('#include <opaque_fragment>',`
         vec3 fragmentWorld=cameraPosition-vViewPosition*mat3(viewMatrix);
         vec2 startRoof=roofHit(cameraPosition), endRoof=roofHit(fragmentWorld);
-        float shaft=stripLength(startRoof,endRoof,0.0)+stripLength(startRoof,endRoof,-6.0)+stripLength(startRoof,endRoof,6.0);
+        float shaft=stripLength(startRoof,endRoof);
         float pathLength=length(vViewPosition)*shaft;
         outgoingLight+=vec3(.005,.0039,.0024)*pathLength;
         #include <opaque_fragment>`);

@@ -1,32 +1,36 @@
-import {BufferGeometry,Color,DataTexture,DoubleSide,Float32BufferAttribute,LinearFilter,LinearMipmapLinearFilter,MeshStandardMaterial,RepeatWrapping,SkinnedMesh,SRGBColorSpace,Uint16BufferAttribute} from 'three';
+import {BufferGeometry,Color,DataTexture,DoubleSide,Float32BufferAttribute,LinearFilter,LinearMipmapLinearFilter,MeshStandardMaterial,RepeatWrapping,RGBAFormat,RGFormat,SkinnedMesh,SRGBColorSpace,Uint16BufferAttribute} from 'three';
 import {phone} from './device.js';
 
 // A 1K swatch supplies the thread pattern. White albedo is dyed by the vertex colors.
 // Independent warp/weft relief, scuffs and gloss survive the tool-free offline build.
 function fabric(){
-  const size=phone?512:1024, maps=Array.from({length:3},()=>new Uint8Array(size*size*4));
-  const [albedo,normal,rough]=maps;
+  const size=phone?512:1024;
+  const albedo=new Uint8Array(size*size*4),normal=new Uint8Array(size*size*4),rough=new Uint8Array(size*size*2);
   let seed=2781;
   const noise=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296-.5);
-  for(let y=0,k=0;y<size;y++)for(let x=0;x<size;x++,k+=4){
+  for(let y=0,k=0,r=0;y<size;y++)for(let x=0;x<size;x++,k+=4,r+=2){
     const n=noise(),warp=((x>>1)^(y>>1))&1;
     const tone=235+n*24+warp*7;
     albedo[k]=albedo[k+1]=albedo[k+2]=tone;
     normal[k]=128+(warp?0:(x%2?23:-23))+8*n;
     normal[k+1]=128+(warp?(y%2?23:-23):0)+8*n;
     normal[k+2]=254;
-    rough[k]=rough[k+1]=rough[k+2]=198+n*64+warp*16;
-    albedo[k+3]=normal[k+3]=rough[k+3]=255;
+    const v=198+n*64+warp*16;
+    rough[r]=rough[r+1]=v;
+    albedo[k+3]=normal[k+3]=255;
   }
-  const [map,normalMap,roughnessMap]=maps.map((data,i)=>{
-    const t=new DataTexture(data,size,size);
+  const make=(data,format,colorSpace)=>{
+    const t=new DataTexture(data,size,size,format);
     t.wrapS=t.wrapT=RepeatWrapping;
     t.generateMipmaps=true;t.magFilter=LinearFilter;t.minFilter=LinearMipmapLinearFilter;
     t.anisotropy=16;
-    if(!i)t.colorSpace=SRGBColorSpace;
+    if(colorSpace)t.colorSpace=colorSpace;
     t.needsUpdate=true;
     return t;
-  });
+  };
+  const map=make(albedo,RGBAFormat,SRGBColorSpace);
+  const normalMap=make(normal,RGBAFormat);
+  const roughnessMap=make(rough,RGFormat);
   return new MeshStandardMaterial({map,normalMap,roughnessMap,vertexColors:true,side:DoubleSide});
 }
 

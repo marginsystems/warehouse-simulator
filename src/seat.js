@@ -9,24 +9,32 @@ const rot=b=>b.getWorldQuaternion(new Q()).normalize();
 const face=turn(Y,Math.PI);
 const column=new V(...TRUCK.wheelNormal).normalize();
 const rim=new V(...TRUCK.wheel);
-const orient=(b,q)=>b.quaternion.copy(rot(b.parent).invert().multiply(q));
+const _rotParent=new Q(),_p=new V(),_from=new V(),_to=new V(),_qTurn=new Q(),_qBone=new Q();
+const _origin=new V(),_dir=new V(),_knee=new V();
+const _qSpin=new Q(),_qTilt=new Q(),_frame=new Q(),_drive=new Q(),_look=new Q();
+const _radial=new V(),_target=new V(),_palm=new Q(),_patch=new V(),_hPos=new V(),_hRot=new Q();
+const _wrist=new V(),_pole=new V(),_skin=new V();
+const orient=(b,q)=>b.quaternion.copy(b.parent.getWorldQuaternion(_rotParent).normalize().invert().multiply(q));
 function pointAt(b,child,target){
-  const p=pos(b),from=pos(child).sub(p).normalize(),to=target.clone().sub(p).normalize();
-  orient(b,new Q().setFromUnitVectors(from,to).multiply(rot(b)));
+  b.getWorldPosition(_p);
+  child.getWorldPosition(_from).sub(_p).normalize();
+  _to.copy(target).sub(_p).normalize();
+  orient(b,_qTurn.setFromUnitVectors(_from,_to).multiply(b.getWorldQuaternion(_qBone).normalize()));
 }
 // A two-segment IK solve shared by arms and legs. Poles are cab-space
 // directions, independent of both the wheel spin and the solved bones.
 function reach(a,b,c,goal,pole,rotation){
-  const origin=pos(a),direction=goal.clone().sub(origin);
+  a.getWorldPosition(_origin);
+  _dir.copy(goal).sub(_origin);
   const u=b.position.length(),v=c.position.length();
-  const r=Math.max(Math.abs(u-v)+.00001,Math.min(u+v-.00001,direction.length()));
+  const r=Math.max(Math.abs(u-v)+.00001,Math.min(u+v-.00001,_dir.length()));
   const projection=(u*u-v*v+r*r)/(2*r);
-  direction.normalize();
-  pole.addScaledVector(direction,-pole.dot(direction)).normalize();
-  const knee=origin.clone().addScaledVector(direction,projection)
+  _dir.normalize();
+  pole.addScaledVector(_dir,-pole.dot(_dir)).normalize();
+  _knee.copy(_origin).addScaledVector(_dir,projection)
     .addScaledVector(pole,Math.sqrt(Math.max(0,u*u-projection*projection)));
-  pointAt(a,b,knee);
-  pointAt(b,c,origin.addScaledVector(direction,r));
+  pointAt(a,b,_knee);
+  pointAt(b,c,_origin.addScaledVector(_dir,r));
   orient(c,rotation);
 }
 
@@ -84,26 +92,31 @@ export function createDriver(worker){
     root.position.set(state.x,0,state.z);
     root.rotation.y=state.yaw;
     const yaw=-state.steer;
-    spine.quaternion.premultiply(turn(X,.19+.008*Math.sin(time*2.3)+.08*Math.abs(yaw)));
-    chest.quaternion.multiply(turn(Y,yaw*.32));
-    const frame=rot(root),drive=turn(column,yaw);
+    spine.quaternion.premultiply(_qSpin.setFromAxisAngle(X,.19+.008*Math.sin(time*2.3)+.08*Math.abs(yaw)));
+    chest.quaternion.multiply(_qSpin.setFromAxisAngle(Y,yaw*.32));
+    root.getWorldQuaternion(_frame).normalize();
+    _drive.setFromAxisAngle(column,yaw);
     const scan=(1-back)*yaw*.49+back*(yaw*.3-1.08);
-    const look=frame.clone().multiply(turn(Y,Math.PI+scan));
     const tilt=(.14-.13*state.lift)*(1-back);
-    orient(head,look.multiply(turn(X,tilt)).multiply(eyeLevel));
+    _look.copy(_frame).multiply(_qSpin.setFromAxisAngle(Y,Math.PI+scan))
+      .multiply(_qTilt.setFromAxisAngle(X,tilt)).multiply(eyeLevel);
+    orient(head,_look);
     root.updateMatrixWorld(true);
     // Follow the turn at nine and three o’clock, correcting the skinned
     // glove in world space after solving each pair of arm segments.
     for(const {u,e,h,sign,index} of arms){
-      const radial=new V(-sign,0,0).applyQuaternion(drive);
-      const target=root.localToWorld(rim.clone().addScaledVector(radial,TRUCK.wheelRadius+TRUCK.wheelTube));
-      const palm=frame.clone().multiply(drive).multiply(turn(X,-.5)).multiply(handFrame).multiply(turn(Z,-sign*.27));
-      const patch=skinPoint(skin,index).sub(pos(h)).applyQuaternion(rot(h).invert()).applyQuaternion(palm);
-      const wrist=target.clone().sub(patch);
+      _radial.set(-sign,0,0).applyQuaternion(_drive);
+      _target.copy(rim).addScaledVector(_radial,TRUCK.wheelRadius+TRUCK.wheelTube);
+      root.localToWorld(_target);
+      _palm.copy(_frame).multiply(_drive).multiply(_qSpin.setFromAxisAngle(X,-.5))
+        .multiply(handFrame).multiply(_qTilt.setFromAxisAngle(Z,-sign*.27));
+      _patch.copy(skinPoint(skin,index,_skin)).sub(h.getWorldPosition(_hPos))
+        .applyQuaternion(h.getWorldQuaternion(_hRot).normalize().invert()).applyQuaternion(_palm);
+      _wrist.copy(_target).sub(_patch);
       for(let pass=0;pass<3;pass++){
-        reach(u,e,h,wrist,new V(-sign*.98,-.78,.65).applyQuaternion(frame),palm);
+        reach(u,e,h,_wrist,_pole.set(-sign*.98,-.78,.65).applyQuaternion(_frame),_palm);
         h.updateWorldMatrix(true,true);
-        wrist.add(target).sub(skinPoint(skin,index));
+        _wrist.add(_target).sub(skinPoint(skin,index,_skin));
       }
     }
     root.updateMatrixWorld(true);

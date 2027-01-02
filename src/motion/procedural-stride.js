@@ -3,37 +3,42 @@ import { MathUtils, Quaternion, Vector3 } from "three";
 const X = new Vector3(1, 0, 0);
 const Y = new Vector3(0, 1, 0);
 const Z = new Vector3(0, 0, 1);
-const turn = (axis, angle) => new Quaternion().setFromAxisAngle(axis, angle);
 const point = bone => bone.getWorldPosition(new Vector3());
 const rotation = bone => bone.getWorldQuaternion(new Quaternion());
 const { lerp, clamp, smoothstep } = MathUtils;
 const tau = 2 * Math.PI;
 
+const _qParent = new Quaternion();
+const _vBone = new Vector3(), _vChild = new Vector3(), _qDelta = new Quaternion(), _qBone = new Quaternion();
+const _vAxis = new Vector3(), _vHip = new Vector3(), _vPole = new Vector3(), _vThigh = new Vector3();
+const _vTargetKnee = new Vector3(), _vKnee = new Vector3(), _qAnkle = new Quaternion(), _qPitch = new Quaternion();
+
 function orient(bone, q) {
-  bone.quaternion.copy(rotation(bone.parent).invert().multiply(q));
+  bone.quaternion.copy(bone.parent.getWorldQuaternion(_qParent).invert().multiply(q));
   bone.updateWorldMatrix(false, false);
 }
 
 function aim(bone, child, direction) {
-  const current = point(child).sub(point(bone)).normalize();
-  const delta = new Quaternion().setFromUnitVectors(current, direction.normalize());
-  orient(bone, delta.multiply(rotation(bone)));
+  bone.getWorldPosition(_vBone);
+  child.getWorldPosition(_vChild).sub(_vBone).normalize();
+  _qDelta.setFromUnitVectors(_vChild, direction.normalize()).multiply(bone.getWorldQuaternion(_qBone));
+  orient(bone, _qDelta);
 }
 
 // Solve in world space. Work from rest every time so twist never accumulates.
 function bend(leg, heading) {
   const { hip, knee, ankle, a, b, target } = leg;
-  const axis = target.clone().sub(point(hip));
-  const distance = clamp(axis.length(), Math.abs(a - b) + a * 1e-5, (a + b) * 0.9999);
-  axis.normalize();
+  _vAxis.copy(target).sub(hip.getWorldPosition(_vHip));
+  const distance = clamp(_vAxis.length(), Math.abs(a - b) + a * 1e-5, (a + b) * 0.9999);
+  _vAxis.normalize();
   const along = (a * a - b * b + distance * distance) / (2 * distance);
-  const pole = new Vector3(0.045 * leg.side, 0, 1).applyQuaternion(heading);
-  pole.addScaledVector(axis, -axis.dot(pole)).normalize();
-  const thigh = pole.multiplyScalar(Math.sqrt(Math.max(0, a * a - along * along)))
-    .addScaledVector(axis, along);
-  aim(hip, knee, thigh);
-  aim(knee, ankle, target.clone().sub(point(knee)));
-  orient(ankle, leg.facing.clone().multiply(turn(X, leg.pitch)).multiply(leg.bind));
+  _vPole.set(0.045 * leg.side, 0, 1).applyQuaternion(heading);
+  _vPole.addScaledVector(_vAxis, -_vAxis.dot(_vPole)).normalize();
+  _vThigh.copy(_vPole).multiplyScalar(Math.sqrt(Math.max(0, a * a - along * along)))
+    .addScaledVector(_vAxis, along);
+  aim(hip, knee, _vThigh);
+  aim(knee, ankle, _vTargetKnee.copy(target).sub(knee.getWorldPosition(_vKnee)));
+  orient(ankle, _qAnkle.copy(leg.facing).multiply(_qPitch.setFromAxisAngle(X, leg.pitch)).multiply(leg.bind));
 }
 
 const defaults = ["l", "r"].map(side => ({
@@ -87,6 +92,7 @@ export function proceduralStride(root, {
     const leg = {
       hip, knee, ankle, a, b, base, side, bind: bind(ankle),
       target: new Vector3(), facing: new Quaternion(), pitch: 0,
+      _swing: { start: 0, from: new Vector3(), facing: new Quaternion(), pitch: 0, elapsed: 0, landing: new Vector3(), hasLanding: false },
     };
     if (upperBody) {
       leg.arm = joint(names.shoulder, spine);
@@ -107,6 +113,11 @@ export function proceduralStride(root, {
     throw new Error("Hips must straddle the centre line");
   const length = Math.min(...feet.map(f => f.a + f.b));
   const previous = new Vector3(), previousHeading = new Quaternion();
+  const here = new Vector3(), heading = new Quaternion(), velocity = new Vector3();
+  const homes = feet.map(() => new Vector3());
+  const landing = new Vector3(), forward = new Vector3(), offset = new Vector3();
+  const hipDelta = new Vector3(), hipPos = new Vector3();
+  const qTmp1 = new Quaternion(), qTmp2 = new Quaternion(), qTmp3 = new Quaternion();
   let phase, moving, drive, run, wave, sway, drop;
   const pose = { planted: [true, true], phase: 0, speed: 0 };
   function restore() {
@@ -117,8 +128,8 @@ export function proceduralStride(root, {
 
   function reset() {
     restore();
-    previous.copy(point(root));
-    previousHeading.copy(rotation(root));
+    root.getWorldPosition(previous);
+    root.getWorldQuaternion(previousHeading);
     phase = 0.2;
     drive = run = wave = sway = drop = 0;
     moving = false;
@@ -135,10 +146,10 @@ export function proceduralStride(root, {
   }
 
   function lift(foot) {
-    foot.swing = {
-      start: phase, from: foot.target.clone(), facing: foot.facing.clone(),
-      pitch: foot.pitch, elapsed: 0,
-    };
+    const s = foot._swing;
+    s.start = phase; s.from.copy(foot.target); s.facing.copy(foot.facing);
+    s.pitch = foot.pitch; s.elapsed = 0; s.hasLanding = false;
+    foot.swing = s;
   }
 
   // On a stop, redirect swinging feet to rest, then gather any planted foot left behind.
@@ -172,9 +183,9 @@ export function proceduralStride(root, {
     const t = clamp((phase - swing.start) / (foot.hit + 1 - swing.start), 0, 1);
     const u = smoothstep(t, 0.035, 0.99);
     // Predict mid-stance, subtracting any fraction of the frame past touchdown.
-    const landing = home.clone().addScaledVector(velocity, (remaining + duty / 2) / frequency);
+    landing.copy(home).addScaledVector(velocity, (remaining + duty / 2) / frequency);
     // Limit course corrections when the controller reverses during flight.
-    if (!swing.landing) swing.landing = landing;
+    if (!swing.hasLanding) { swing.landing.copy(landing); swing.hasLanding = true; }
     else swing.landing.add(landing.sub(swing.landing).clampLength(0, length * 4 * dt));
     foot.target.lerpVectors(swing.from, swing.landing, u);
     foot.facing.slerpQuaternions(swing.facing, heading, u);
@@ -187,7 +198,7 @@ export function proceduralStride(root, {
     const toe = length * 0.26;
     foot.target.y += toe * Math.sin(roll) + length * drive *
       (0.045 * arc + 0.18 * tuck * run + 0.03 * t * arc);
-    foot.target.addScaledVector(new Vector3(0, 0, 1).applyQuaternion(heading),
+    foot.target.addScaledVector(forward.set(0, 0, 1).applyQuaternion(heading),
       foot.base.y * Math.sin(roll) + toe * (1 - Math.cos(roll)));
     if (remaining <= 0) {
       foot.hit++;
@@ -198,27 +209,27 @@ export function proceduralStride(root, {
 
   function body(heading) {
     const twist = -feet[0].side * wave;
-    orient(hips, turn(Y, 0.13 * twist).multiply(rotation(hips)));
+    orient(hips, qTmp1.setFromAxisAngle(Y, 0.13 * twist).multiply(hips.getWorldQuaternion(qTmp2)));
     // Preserve both plants. Lower the pelvis before solving a near-straight knee.
-    const offset = new Vector3(sway, 0, 0).applyQuaternion(heading);
+    offset.set(sway, 0, 0).applyQuaternion(heading);
     let lower = drop;
     for (const foot of feet) {
-      const d = point(foot.hip).add(offset).sub(foot.target);
+      foot.hip.getWorldPosition(hipDelta).add(offset).sub(foot.target);
       const reach = (foot.a + foot.b) * 0.999;
-      const vertical = Math.sqrt(Math.max(0, reach * reach - d.x * d.x - d.z * d.z));
-      lower = Math.max(lower, d.y - vertical);
+      const vertical = Math.sqrt(Math.max(0, reach * reach - hipDelta.x * hipDelta.x - hipDelta.z * hipDelta.z));
+      lower = Math.max(lower, hipDelta.y - vertical);
     }
     offset.y = -lower;
-    hips.position.copy(hips.parent.worldToLocal(point(hips).add(offset)));
+    hips.position.copy(hips.parent.worldToLocal(hips.getWorldPosition(hipPos).add(offset)));
     hips.updateWorldMatrix(false, true);
     for (const foot of feet) bend(foot, heading);
     if (!upperBody) return;
     const lean = drive * lerp(0.065, 0.22, run);
-    orient(spine, heading.clone().multiply(turn(X, lean)).multiply(turn(Y, -0.18 * twist)).multiply(spineBind));
-    orient(neck, heading.clone().multiply(turn(X, 0.32 * lean)).multiply(headBind));
+    orient(spine, qTmp1.copy(heading).multiply(qTmp2.setFromAxisAngle(X, lean)).multiply(qTmp3.setFromAxisAngle(Y, -0.18 * twist)).multiply(spineBind));
+    orient(neck, qTmp1.copy(heading).multiply(qTmp2.setFromAxisAngle(X, 0.32 * lean)).multiply(headBind));
     const swingArm = (bone, restPose, pitch, lateral) => orient(bone,
-      heading.clone().multiply(turn(X, -pitch))
-        .multiply(turn(Z, lateral)).multiply(restPose));
+      qTmp1.copy(heading).multiply(qTmp2.setFromAxisAngle(X, -pitch))
+        .multiply(qTmp3.setFromAxisAngle(Z, lateral)).multiply(restPose));
     for (const { side, arm, elbow, upper, lower } of feet) {
       const swing = side * twist;
       const angle = -0.08 - 0.32 * run + swing * lerp(0.37, 0.57, run);
@@ -234,9 +245,10 @@ export function proceduralStride(root, {
     if (!(Number.isFinite(dt) && dt > 0 && dt <= 0.1))
       throw new RangeError("Use a positive simulation step of at most 0.1 seconds");
     restore();
-    const here = point(root), heading = rotation(root);
-    const homes = feet.map(foot => foot.base.clone().applyQuaternion(heading).add(here));
-    const velocity = here.clone().sub(previous).setY(0).divideScalar(dt);
+    root.getWorldPosition(here);
+    root.getWorldQuaternion(heading);
+    for (let i = 0; i < feet.length; i++) homes[i].copy(feet[i].base).applyQuaternion(heading).add(here);
+    velocity.copy(here).sub(previous).setY(0).divideScalar(dt);
     const speed = velocity.length();
     const yawRate = heading.angleTo(previousHeading) / dt;
     previous.copy(here);

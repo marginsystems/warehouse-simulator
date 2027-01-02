@@ -7,6 +7,36 @@ import {task,loads} from './freight.js';
 import {finish} from './finish.js';
 import {phone} from './device.js';
 const V=T.Vector3;
+const _euler=new T.Euler(0,0,0,'YXZ'),_quat=new T.Quaternion(),_pos=new V(),_norm=new V();
+function mergePlanes(quads){
+  const n=quads.length;
+  const pos=new Float32Array(n*12),norm=new Float32Array(n*12),uv=new Float32Array(n*8);
+  const idx=new Uint16Array(n*6);
+  for(let i=0;i<n;i++){
+    const {x,y,z,w,h,yaw=0,pitch=0}=quads[i];
+    _quat.setFromEuler(_euler.set(pitch,yaw,0,'YXZ'));
+    _norm.set(0,0,1).applyQuaternion(_quat);
+    const hw=w*.5,hh=h*.5,v=i*4,p0=v*3,u0=v*2,k0=i*6;
+    const corners=[[-hw,hh,0,1],[hw,hh,1,1],[-hw,-hh,0,0],[hw,-hh,1,0]];
+    for(let j=0;j<4;j++){
+      const [lx,ly,u,vv]=corners[j];
+      _pos.set(lx,ly,0).applyQuaternion(_quat);
+      const o=p0+j*3;
+      pos[o]=_pos.x+x;pos[o+1]=_pos.y+y;pos[o+2]=_pos.z+z;
+      norm[o]=_norm.x;norm[o+1]=_norm.y;norm[o+2]=_norm.z;
+      uv[u0+j*2]=u;uv[u0+j*2+1]=vv;
+    }
+    idx[k0]=v;idx[k0+1]=v+2;idx[k0+2]=v+1;
+    idx[k0+3]=v+2;idx[k0+4]=v+3;idx[k0+5]=v+1;
+  }
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.BufferAttribute(pos,3));
+  geo.setAttribute('normal',new T.BufferAttribute(norm,3));
+  geo.setAttribute('uv',new T.BufferAttribute(uv,2));
+  geo.setIndex(new T.BufferAttribute(idx,1));
+  geo.computeBoundingSphere();
+  return geo;
+}
 function canvas(w,h,paint){
   const el=document.createElement('canvas'),c=el.getContext('2d'),k=phone?.5:1;
   el.width=w*k;el.height=h*k;
@@ -16,8 +46,8 @@ function canvas(w,h,paint){
   map.colorSpace=T.SRGBColorSpace;
   return map;
 }
-function plate(parent,map,x,y,z,w,h,yaw=0,pitch=0){
-  const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map,roughness:.64}));
+function plate(parent,map,x,y,z,w,h,yaw=0,pitch=0,geo=null){
+  const m=new T.Mesh(geo||new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map,roughness:.64}));
   m.receiveShadow=true;m.position.set(x,y,z);m.rotation.set(pitch,yaw,0,'YXZ');
   parent.add(m);return m;
 }
@@ -44,19 +74,16 @@ const shadeMap=canvas(256,256,c=>{
   g.addColorStop(0,'#000e');g.addColorStop(.4,'#0008');g.addColorStop(1,'#0000');
   c.fillStyle=g;c.fillRect(0,0,256,256);
 });
-function shade(group,x,y,z,w,h,opacity=.7){
-  const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:shadeMap,transparent:true,depthWrite:false,opacity}));
-  m.rotation.x=-Math.PI/2;m.position.set(x,y+.004,z);group.add(m);return m;
-}
 function floor(scene,a){
   for(const m of [a.diffuse,a.normal,a.arm]){
     m.wrapS=m.wrapT=T.RepeatWrapping;m.repeat.set(12,16);
   }
   a.diffuse.colorSpace=T.SRGBColorSpace;
+  const atlas=a.light,range=a.grid.range;
   const mat=new T.MeshStandardMaterial({color:new T.Color(3,3,3),map:a.diffuse,roughness:.78,roughnessMap:a.arm,
     normalMap:a.normal,normalScale:new T.Vector2(.8,.8),aoMap:a.arm});
   mat.onBeforeCompile=s=>{
-    s.uniforms.atlas={value:a.light};s.uniforms.scaleDiffuse={value:a.grid.range};
+    s.uniforms.atlas={value:atlas};s.uniforms.scaleDiffuse={value:range};
     s.fragmentShader='uniform sampler2D atlas; uniform float scaleDiffuse;\n'+s.fragmentShader.replace('#include <lights_fragment_end>',`
     #include <lights_fragment_end>
     vec3 p = cameraPosition - vViewPosition * mat3(viewMatrix);
@@ -65,10 +92,25 @@ function floor(scene,a){
   };
   const ground=new T.Mesh(new T.PlaneGeometry(24,32),mat);
   ground.receiveShadow=true;ground.rotation.x=-Math.PI/2;scene.add(ground);
+  return ground;
 }
 export function buildWarehouse(scene,a,worker){
-  floor(scene,a);
+  const ground=floor(scene,a);
   const hall=new T.Group(),cargo=new T.Group();scene.add(hall,cargo);
+  const unitPlane=new T.PlaneGeometry(1,1);
+  const shadeMats=new Map();
+  const makeShadeMat=opacity=>new T.MeshBasicMaterial({map:shadeMap,transparent:true,depthWrite:false,opacity});
+  function shade(group,x,y,z,w,h,opacity=.7,unique=false){
+    let mat;
+    if(unique)mat=makeShadeMat(opacity);
+    else{
+      mat=shadeMats.get(opacity);
+      if(!mat){mat=makeShadeMat(opacity);shadeMats.set(opacity,mat)}
+    }
+    const m=new T.Mesh(unitPlane,mat);
+    m.scale.set(w,h,1);m.rotation.x=-Math.PI/2;m.position.set(x,y+.004,z);group.add(m);return m;
+  }
+  const floorShades70=[],floorShades96=[];
   const unit=new T.BoxGeometry(),rod=new T.CylinderGeometry(1,1,1,20);
   const steel=new T.MeshStandardMaterial({metalness:.42,roughness:.38});
   const paint=new T.MeshStandardMaterial({roughness:.75});
@@ -89,7 +131,7 @@ export function buildWarehouse(scene,a,worker){
     placements.pallet.push([x,y,z,ry]);
     for(let k=0;k<n;k++)for(const dx of [-.297,.297])for(const dz of [-.197,.197])
       placements.carton.push([x+dx*Math.cos(ry)+dz*Math.sin(ry),y+.142506+k*.229671,z+dz*Math.cos(ry)-dx*Math.sin(ry),ry+(k%2)*Math.PI]);
-    if(y===0)shade(hall,x,0,z,1.9,1.6);
+    if(y===0)floorShades70.push({x,y:.004,z,w:1.9,h:1.6,pitch:-Math.PI/2});
   }
   // Ribbed wall panels, roof skin and translucent roof lights.
   for(const s of [-1,1]){
@@ -148,16 +190,18 @@ export function buildWarehouse(scene,a,worker){
     }
     stripe(6.18*side,0,.105,14,yellow);
     for(let z=-6;z<=6;z+=.7)stripe(6.54*side,z,.095,.61,yellow,side*.65);
-    for(let z=-6;z<=6;z+=3)shade(hall,side*6.98,0,z,2.8,4.6,.96);
+    for(let z=-6;z<=6;z+=3)floorShades96.push({x:side*6.98,y:.004,z,w:2.8,h:4.6,pitch:-Math.PI/2});
     for(const z of [-6,4.4]){
       pole(6.49*side,.5,z,.1,1,yellow);
       for(const y of [.37,.73])pole(6.49*side,y,z,.102,.14,rubber);
     }
     stock(side*5.98,0,4.25,0,4);
     stock(side*5.83,0,-6.29,Math.PI/2,3);
-    for(const z of [-3.6,2.62]){placements.cone.push([side*6.04,0,z,0]);shade(hall,side*6.04,0,z,.65,.65)}
+    for(const z of [-3.6,2.62]){placements.cone.push([side*6.04,0,z,0]);floorShades70.push({x:side*6.04,y:.004,z,w:.65,h:.65,pitch:-Math.PI/2})}
   }
   // Three freight doors at the north partition, receiving at the south wall.
+  const northSignGeo=new T.PlaneGeometry(2.6,.65);
+  const recvQuads=[];
   for(const back of [false,true]){
     const z=back?9:-8,dir=back?-1:1;
     box(0,3.5,z,14,7,.22,0x77858d,paint);
@@ -178,11 +222,15 @@ export function buildWarehouse(scene,a,worker){
       }
       box(x,4.27,z+dir*.42,3.3,.29,.51,frame);
       box(x,4.06,z+dir*.65,2.67,.045,.075,0xfff2d9,bright,false);
-      plate(hall,sign(back?'RECEIVING':'DOCK   '+d.code, '#111c24',d.color),x,4.99,z+dir*.27,2.6,.65,back?Math.PI:0);
+      if(back)recvQuads.push({x,y:4.99,z:z+dir*.27,w:2.6,h:.65,yaw:Math.PI});
+      else plate(hall,sign('DOCK   '+d.code,'#111c24',d.color),x,4.99,z+dir*.27,2.6,.65,0,0,northSignGeo);
       box(x,5.83,z+dir*.35,3.94,.08,.1,orange);
     }
   }
+  const recvSign=new T.Mesh(mergePlanes(recvQuads),new T.MeshStandardMaterial({map:sign('RECEIVING','#111c24',docks[0].color),roughness:.64}));
+  recvSign.receiveShadow=true;hall.add(recvSign);
   // Sort tables. The near roller sits under the front lip of the crate.
+  const tableSignGeo=new T.PlaneGeometry(.89,.22);
   for(const d of docks){
     const {x,color:col}=d,dir=d.code==='IN'?1:-1,z=d.z+dir*.82;
     const n=dir===1?2.18:.73;
@@ -194,7 +242,7 @@ export function buildWarehouse(scene,a,worker){
         const tx=x+t*(span-.075),tz=z+q*.48;
         box(tx,.46,tz,.085,.92,.085,alum);
         box(tx,.053,tz,.155,.106,.155,rubber);
-        shade(hall,tx,0,tz,.56,.56);
+        floorShades70.push({x:tx,y:.004,z:tz,w:.56,h:.56,pitch:-Math.PI/2});
         box(tx,.37,tz,.1,.36,.1,yellow);
       }
       box(x,.27,z+t*.48,span*2-.14,.07,.08,frame);
@@ -203,11 +251,15 @@ export function buildWarehouse(scene,a,worker){
       if(dir===1)stock(t*1.65,0,d.z+.86,Math.PI/2,4);
     }
     for(let i=-5;i<=5;i++)pole(x,1.02,z+i*.103,.05,span*2-.22,alum,Math.PI/2);
-    plate(hall,sign(dir===1?'INBOUND    /    01':'BAY   '+d.code,'#17202a',col),x,.803,z-dir*.66,.89,.22,dir===1?Math.PI:0);
+    plate(hall,sign(dir===1?'INBOUND    /    01':'BAY   '+d.code,'#17202a',col),x,.803,z-dir*.66,.89,.22,dir===1?Math.PI:0,0,tableSignGeo);
     shade(hall,x,0,z,4.5*span,2.92,1);
     for(const t of [-1,1])stripe(x+t*n,z-dir*.55,.069,2.67,col);
     stripe(x,z-dir*1.86,n*2,.069,col);
     for(let i=-5;i<=5;i++)stripe(x+i*.14,z-dir*1.66,.059,.245,col,.55);
+  }
+  for(const [quads,opacity] of [[floorShades70,.7],[floorShades96,.96]]){
+    const m=new T.Mesh(mergePlanes(quads),makeShadeMat(opacity));
+    m.renderOrder=-1;hall.add(m);
   }
   for(const x of [-2,2])for(let i=-4;i<4;i++)stripe(x,i*.76,.05,.37,0xfff3ce);
   // Floor freight uses live meshes and contact shadows in fleet.js.
@@ -226,18 +278,24 @@ export function buildWarehouse(scene,a,worker){
     batch.receiveShadow=true;batch.castShadow=cast;hall.add(batch);
   }
 
-  const labels=docks.map(label);
-  const crates=Array.from({length:6},()=>{
-    const g=a.crate.scene.clone(true),decals=[];
-    for(const t of [-1,1])decals.push(plate(g,labels[1],0,.118,t*.202,.217,.081,t===1?0:Math.PI));
-    cargo.add(g);return {g,decals,shadow:shade(hall,0,top,0,1.06,.66,.88)};
+  const labelMats=[null,...docks.slice(1).map(d=>new T.MeshStandardMaterial({map:label(d),roughness:.64}))];
+  const crateDecalGeo=mergePlanes([
+    {x:0,y:.118,z:-.202,w:.217,h:.081,yaw:Math.PI},
+    {x:0,y:.118,z:.202,w:.217,h:.081,yaw:0}
+  ]);
+  const crates=Array.from({length:6},(_,k)=>{
+    const g=a.crate.scene.clone(true);
+    const decal=new T.Mesh(crateDecalGeo,labelMats[1+k%3]);
+    decal.receiveShadow=true;decal.updateMatrix();decal.matrixAutoUpdate=false;
+    g.add(decal);cargo.add(g);
+    return {g,decal,shadow:shade(scene,0,top,0,1.06,.66,.88)};
   });
   const driver=createDriver(worker);
 
   cargo.add(worker.root);
-  const foot=shade(hall,0,0,0,1.25,.8,.75);
+  const foot=shade(scene,0,0,0,1.25,.8,.75);
   cargo.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});
-  const updateFleet=fleet(scene,cargo,a,{shade,plate,canvas,sign});
+  const updateFleet=fleet(scene,cargo,a,{shade,plate,canvas,sign,mergePlanes});
   lightActors(cargo,a.field);
   finish(scene,steel,paint,a.diffuse);
   const key=new T.DirectionalLight(new T.Color(...a.grid.sun.color),a.grid.sun.energy);
@@ -251,36 +309,42 @@ export function buildWarehouse(scene,a,worker){
   beacon.shadow.bias=-.001;beacon.shadow.normalBias=.009;
   const bounce=new T.PointLight(0xffd86a,.45,2.1);
   scene.add(beacon,beacon.target,bounce);
+  ground.updateMatrixWorld(true);ground.matrixAutoUpdate=ground.matrixWorldAutoUpdate=false;
+  hall.updateMatrixWorld(true);hall.traverse(o=>{o.matrixAutoUpdate=false});hall.matrixWorldAutoUpdate=false;
+  key.updateMatrixWorld(true);key.target.updateMatrixWorld(true);
+  key.matrixAutoUpdate=key.matrixWorldAutoUpdate=key.target.matrixAutoUpdate=key.target.matrixWorldAutoUpdate=false;
+  const tmpColor=new T.Color(),levels=[0,0,0,0];
   // Sample travel and grip on the same tick, even when a frame spans several ticks.
-  function stepWorker(s,dt,reset=false){
+  function stepWorker(s,dt,reset=false,solveHands=true){
     if(reset)driver.release();
     worker.root.position.set(s.x,0,s.z);worker.root.rotation.y=s.yaw;
     if(reset)worker.reset();
     const crate=crates[s.done]?.g;
-    if(s.grip>0&&crate){
+    if(solveHands&&s.grip>0&&crate){
       const pose=loadPose(s);
       crate.position.set(pose.x,pose.y,pose.z);crate.rotation.y=pose.yaw;
     }
-    worker.update({dt,grip:s.grip,crate});
+    worker.update({dt,grip:solveHands?s.grip:0,crate:solveHands?crate:null});
   }
   function update(s,time,dt,f,truck){
     updateFleet(f,truck,time);
     const active=task(f);
-    const next=f.active&&active>=0
-      ? {...loads[active],...(f.truck.loaded<0?truck.pallets[active]:{})}
-      : docks[target(s)??0];
-    beacon.position.set(next.x-1,f.active?3.1:2.48,next.z+(next.code==='IN'?1.35:-1.35));
-    beacon.target.position.set(next.x,f.active?.32:1.05,next.z);
-    bounce.position.set(next.x,.22,next.z);
-    beacon.color.set(0xffefd9).lerp(new T.Color(next.color),.19);bounce.color.set(next.color);
+    const driving=f.active&&active>=0;
+    const src=driving?loads[active]:docks[target(s)??0];
+    const pos=driving&&f.truck.loaded<0?truck.pallets[active]:src;
+    beacon.position.set(pos.x-1,f.active?3.1:2.48,pos.z+(src.code==='IN'?1.35:-1.35));
+    beacon.target.position.set(pos.x,f.active?.32:1.05,pos.z);
+    bounce.position.set(pos.x,.22,pos.z);
+    beacon.color.set(0xffefd9).lerp(tmpColor.set(src.color),.19);bounce.color.set(src.color);
     beacon.intensity=(s.finished||f.active&&active<0)?0:9.2+.45*Math.sin(time*3);
     bounce.intensity=beacon.intensity*.11;
-    const levels=[0,0,0,0];
-    for(const [k,{g,decals,shadow}] of crates.entries()){
+    levels.fill(0);
+    for(const [k,{g,decal,shadow}] of crates.entries()){
       const i=s.order[k],d=docks[i];
       g.visible=shadow.visible=k<=s.done;
       if(!g.visible)continue;
-      for(const m of decals)m.material.map=labels[i];
+      const mat=labelMats[i];
+      if(decal.material!==mat)decal.material=mat;
       const pose=k===s.done?loadPose(s):{x:d.x,y:top+levels[i]++*height,z:d.z-.36,yaw:Math.PI};
       g.position.set(pose.x,pose.y,pose.z);g.rotation.y=pose.yaw;
       shadow.position.copy(g.position);shadow.position.y+=.003;
@@ -290,5 +354,9 @@ export function buildWarehouse(scene,a,worker){
     if(f.active)driver.update(truck,dt);
     else {foot.position.set(s.x,.005,s.z);foot.rotation.z=s.yaw}
   }
-  return {update,stepWorker};
+  function dispose(){
+    for(const m of labelMats){if(!m)continue;m.map?.dispose();m.dispose()}
+    shadeMap.dispose();unitPlane.dispose();
+  }
+  return {update,stepWorker,dispose};
 }

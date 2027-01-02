@@ -1,6 +1,14 @@
 // Words and signs change with a short spring instead of from one frame to the next.
 const calm=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const last=new WeakMap();
+let spring;
+function timing(ms){
+  if(spring===undefined){
+    const raw=getComputedStyle(document.documentElement).getPropertyValue('--spring');
+    spring=CSS.supports('transition-timing-function',raw)?raw:'ease-out';
+  }
+  return {duration:ms,easing:spring,fill:'both'};
+}
 export function say(el,text){
   if(last.get(el)===text)return;
   const first=!last.has(el),old=el.querySelector(':scope > .said');
@@ -11,8 +19,6 @@ export function say(el,text){
   el.querySelectorAll(':scope > .gone').forEach(e=>e.remove());
   old.className='gone';old.setAttribute('aria-hidden','true');
   el.append(now);
-  const easing=getComputedStyle(document.documentElement).getPropertyValue('--spring');
-  const timing=ms=>({duration:ms,easing:CSS.supports('transition-timing-function',easing)?easing:'ease-out',fill:'both'});
   now.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{...timing(320),fill:'none'});
   old.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-6px)'}],timing(200)).finished
     .then(()=>old.remove(),()=>old.remove());
